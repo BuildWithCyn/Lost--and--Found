@@ -1,0 +1,712 @@
+/* ==========================================================================
+   FindBack — Premium 3D Cinematic Scroll-Based Showcase
+   cinematic-3d-reveal.css
+   ========================================================================== */
+
+/* ── Container & Stage Setup ─────────────────────────────────────────── */
+#cinematic-3d-showcase {
+  position: relative;
+  width: 100%;
+  min-height: 450vh; /* Pinned 5-stage scroll sequence */
+  background: #05040a;
+  color: #ffffff;
+  overflow: clip;
+}
+
+/* Sticky Viewport that remains pinned during scroll */
+#cinematic-3d-pin {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #180d32 0%, #0d071e 45%, #05030b 90%);
+}
+
+/* Ambient Nebula & Glowing Orbs */
+.c3d-nebula {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.45;
+  transition: opacity 0.8s ease;
+  z-index: 1;
+}
+
+.c3d-nebula-violet {
+  width: 600px;
+  height: 600px;
+  top: 15%;
+  left: 50%;
+  transform: translate(-50%, -20%);
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, rgba(109, 40, 217, 0.1) 70%, transparent 100%);
+}
+
+.c3d-nebula-emerald {
+  width: 450px;
+  height: 450px;
+  bottom: 10%;
+  right: 15%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.05) 70%, transparent 100%);
+}
+
+.c3d-nebula-pink {
+  width: 400px;
+  height: 400px;
+  top: 25%;
+  left: 10%;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.2) 0%, rgba(219, 39, 119, 0.05) 70%, transparent 100%);
+}
+
+/* Perspective Grid Floor (subtle sci-fi depth grid) */
+.c3d-grid-floor {
+  position: absolute;
+  bottom: 0;
+  left: -50%;
+  width: 200%;
+  height: 55%;
+  background-image: 
+    linear-gradient(rgba(139, 92, 246, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.12) 1px, transparent 1px);
+  background-size: 60px 60px;
+  transform: perspective(600px) rotateX(72deg);
+  transform-origin: bottom center;
+  mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Vignette overlay */
+.c3d-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(5, 3, 11, 0.8) 100%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ── Three.js Canvas Wrap ────────────────────────────────────────────── */
+#cinematic-3d-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+#cinematic-3d-canvas-wrap:active {
+  cursor: grabbing;
+}
+
+#cinematic-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ── HUD Top Telemetry Bar ───────────────────────────────────────────── */
+.c3d-hud-header {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.c3d-hud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(15, 10, 30, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  font-family: 'Plus Jakarta Sans', monospace, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #e2e8f0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.c3d-hud-telemetry {
+  display: none;
+}
+@media (min-width: 768px) {
+  .c3d-hud-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #94a3b8;
+    background: rgba(15, 10, 30, 0.6);
+    padding: 6px 16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+.c3d-telemetry-val {
+  color: #10b981;
+  font-weight: bold;
+}
+
+/* ── Stage Indicator Sidebar (Right) ─────────────────────────────────── */
+.c3d-stage-nav {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.c3d-stage-dot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-direction: row-reverse;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: #94a3b8;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3d-dot-circle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.c3d-dot-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  color: #cbd5e1;
+  background: rgba(15, 10, 30, 0.75);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.c3d-stage-dot:hover .c3d-dot-label,
+.c3d-stage-dot.active .c3d-dot-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.c3d-stage-dot.active .c3d-dot-circle {
+  width: 14px;
+  height: 14px;
+  background: #10b981;
+  border-color: #34d399;
+  box-shadow: 0 0 14px #10b981, 0 0 28px rgba(16, 185, 129, 0.5);
+}
+
+.c3d-stage-dot.active .c3d-dot-label {
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+/* ── Floating Lost Items HUD Captions ───────────────────────────────── */
+.c3d-floating-caption {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  background: rgba(15, 12, 32, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 12px;
+  padding: 8px 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  max-width: 190px;
+}
+
+.c3d-caption-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.c3d-caption-sub {
+  font-size: 9px;
+  color: #a78bfa;
+  margin-top: 2px;
+}
+
+/* ── HUD Bottom Controls & Scroll Prompter ───────────────────────────── */
+.c3d-hud-footer {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.c3d-scroll-invitation {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  background: rgba(15, 10, 30, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.c3d-mouse-icon {
+  width: 16px;
+  height: 24px;
+  border: 2px solid #a78bfa;
+  border-radius: 10px;
+  position: relative;
+}
+
+.c3d-mouse-wheel {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 6px;
+  background: #34d399;
+  border-radius: 2px;
+  animation: c3d-wheel 1.6s infinite ease-in-out;
+}
+
+@keyframes c3d-wheel {
+  0% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, 8px); opacity: 0; }
+}
+
+.c3d-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.c3d-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.c3d-btn-skip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #cbd5e1;
+  backdrop-filter: blur(8px);
+}
+.c3d-btn-skip:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.c3d-btn-replay {
+  background: rgba(139, 92, 246, 0.2);
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  color: #c4b5fd;
+  backdrop-filter: blur(8px);
+}
+.c3d-btn-replay:hover {
+  background: rgba(139, 92, 246, 0.35);
+  color: #ffffff;
+}
+
+/* ── Screen Interface Assembly (Stage 4 & 5) ────────────────────────── */
+#cinematic-screen-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 290px;
+  height: 590px;
+  transform: translate(-50%, -50%);
+  border-radius: 42px;
+  background: #090614;
+  overflow: hidden;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  box-shadow: 
+    inset 0 0 30px rgba(139, 92, 246, 0.15),
+    0 0 50px rgba(16, 185, 129, 0.2);
+  transition: border-color 0.4s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 640px) {
+  #cinematic-screen-container {
+    width: 320px;
+    height: 650px;
+    border-radius: 46px;
+  }
+}
+
+/* Notch / Dynamic Island */
+.phone-island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 105px;
+  height: 24px;
+  background: #000000;
+  border-radius: 20px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+.island-camera-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #064e3b;
+  border: 1px solid #10b981;
+}
+.island-sensor-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #1e1b4b;
+}
+
+/* Screen Glass Glare Highlight */
+.phone-screen-glare {
+  position: absolute;
+  top: -60%;
+  left: -60%;
+  width: 220%;
+  height: 220%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 40%, transparent 60%);
+  transform: rotate(25deg);
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* Screen Content Inner Scroller */
+.phone-screen-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 42px 14px 16px 14px;
+  gap: 10px;
+  overflow: hidden;
+  position: relative;
+  z-index: 10;
+}
+
+/* 1. Navigation Bar Component */
+.phone-ui-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgba(30, 20, 50, 0.85);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  opacity: 0;
+  transform: translateY(-20px);
+}
+.phone-nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+}
+.phone-nav-logo span {
+  color: #10b981;
+}
+
+/* 2. Search Interface Component */
+.phone-ui-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgba(20, 15, 38, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transform: translateY(-15px);
+}
+.phone-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 10px;
+  color: #94a3b8;
+}
+.phone-search-tags {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+.phone-tag {
+  font-size: 8px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(139, 92, 246, 0.2);
+  color: #d8b4fe;
+  white-space: nowrap;
+}
+
+/* 3. Lost & Found Cards Component */
+.phone-ui-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-15px);
+}
+.phone-card-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.2s ease;
+}
+.phone-card-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  object-cover: cover;
+  flex-shrink: 0;
+}
+.phone-card-info {
+  flex: 1;
+  min-width: 0;
+}
+.phone-card-title {
+  font-size: 10px;
+  font-weight: 800;
+  color: #f8fafc;
+  truncate: true;
+}
+.phone-card-loc {
+  font-size: 8px;
+  color: #94a3b8;
+}
+
+/* 4. AI Matching Indicator Component */
+.phone-ui-radar {
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 78, 59, 0.3) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: scale(0.92);
+}
+.radar-gauge-wrap {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  flex-shrink: 0;
+}
+.radar-gauge-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 900;
+  color: #34d399;
+}
+
+/* 5. Safe Handover Interface Component */
+.phone-ui-handover {
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(67, 56, 202, 0.25) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  opacity: 0;
+  transform: translateY(15px);
+}
+.phone-pin-boxes {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 4px;
+}
+.phone-pin-digit {
+  flex: 1;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 800;
+  color: #a5b4fc;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+/* ── Hero Text Overlay (Fades In During Stage 5) ──────────────────────── */
+.c3d-hero-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 70px 24px 80px 24px;
+  pointer-events: none;
+  z-index: 22;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+@media (min-width: 1024px) {
+  .c3d-hero-overlay {
+    padding: 80px 60px 80px 60px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.c3d-hero-left {
+  max-width: 540px;
+  pointer-events: auto;
+}
+
+@media (max-width: 1023px) {
+  .c3d-hero-overlay {
+    padding: 60px 16px 74px 16px;
+    justify-content: flex-end;
+  }
+  .c3d-hero-left {
+    background: rgba(9, 6, 20, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    padding: 18px 20px;
+    border-radius: 24px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.7);
+  }
+}
+
+@media (max-height: 700px) {
+  #cinematic-screen-container {
+    height: 80vh;
+    width: calc(80vh * 0.49);
+  }
+}
+
+.c3d-hero-right {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .c3d-hero-right {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 320px;
+    pointer-events: auto;
+  }
+}
+
+/* Laser sweep line effect */
+.c3d-laser-sweep {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #10b981 50%, transparent 100%);
+  box-shadow: 0 0 16px #10b981, 0 0 32px #34d399;
+  z-index: 22;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* ── Fallback for prefers-reduced-motion or WebGL disabled ─────────────── */
+@media (prefers-reduced-motion: reduce) {
+  #cinematic-3d-showcase {
+    min-height: auto;
+    height: auto;
+  }
+  #cinematic-3d-pin {
+    position: relative;
+    height: auto;
+    min-height: 85vh;
+    padding: 60px 20px;
+  }
+  .c3d-stage-nav, .c3d-scroll-invitation {
+    display: none !important;
+  }
+  #cinematic-screen-container {
+    opacity: 1 !important;
+    transform: translate(-50%, -50%) !important;
+  }
+  .phone-ui-nav, .phone-ui-search, .phone-ui-cards, .phone-ui-radar, .phone-ui-handover {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .c3d-hero-overlay {
+    opacity: 1 !important;
+  }
+}

@@ -1,0 +1,414 @@
+/* =============================================================
+   FINDBACK — 3D MONITOR SHOWCASE
+   monitor-showcase/monitor.css
+   Two-layer architecture:
+     • #monitor-showcase-section  — full-height pinned scroll stage
+     • .monitor-scene             — 3D perspective container
+     • .monitor-wrap              — the actual CSS 3D monitor body
+     • #monitor-screen-viewport   — iframe-less screen showing
+                                    cloned FindBack slide content
+   ============================================================= */
+
+/* ── SCROLL STAGE ─────────────────────────────────────────── */
+#monitor-showcase-section {
+  position: relative;
+  /* Height controls how much real scroll the pin consumes.
+     Each of the 5 screen "slides" gets 100vh of scroll room */
+  height: 600vh;
+  background: transparent;
+  /* Section label */
+  z-index: 1;
+}
+
+/* Sticky container that stays centred while page scrolls */
+#monitor-sticky {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none; /* children re-enable as needed */
+}
+
+/* ── ENVIRONMENT LIGHTING ─────────────────────────────────── */
+#monitor-environment {
+  position: absolute;
+  inset: 0;
+  /* Radial glow that shifts colour per slide via JS class */
+  background: radial-gradient(ellipse 70% 60% at 50% 55%,
+    rgba(16, 185, 129, 0.12) 0%,
+    rgba(6, 182, 212, 0.06) 45%,
+    transparent 75%
+  );
+  transition: background 0.8s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+#monitor-environment.slide-browse   { background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(16,185,129,0.14) 0%, rgba(6,182,212,0.07) 45%, transparent 75%); }
+#monitor-environment.slide-ai       { background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(99,102,241,0.18) 0%, rgba(16,185,129,0.08) 45%, transparent 75%); }
+#monitor-environment.slide-campus   { background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(6,182,212,0.18) 0%, rgba(16,185,129,0.06) 45%, transparent 75%); }
+#monitor-environment.slide-hubs     { background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(109,40,217,0.18) 0%, rgba(236,72,153,0.07) 45%, transparent 75%); }
+#monitor-environment.slide-stats    { background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(245,158,11,0.16) 0%, rgba(16,185,129,0.08) 45%, transparent 75%); }
+
+/* ── 3D SCENE CONTAINER ───────────────────────────────────── */
+.monitor-scene {
+  position: relative;
+  z-index: 2;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+  pointer-events: none;
+  /* Overall scene scale — GSAP will animate this */
+  transform: scale(1);
+  will-change: transform;
+}
+
+/* ── MONITOR WRAP (the 3D rotating object) ────────────────── */
+.monitor-wrap {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(2deg) rotateY(0deg);
+  will-change: transform;
+  pointer-events: auto;
+}
+
+/* ── MONITOR OUTER BEZEL ──────────────────────────────────── */
+.monitor-bezel {
+  position: relative;
+  /* Size overridden via responsive JS / media queries */
+  width: 820px;
+  height: 520px;
+  background: linear-gradient(160deg, #1e1e28 0%, #141420 50%, #0e0e18 100%);
+  border-radius: 18px 18px 10px 10px;
+  box-shadow:
+    /* ambient outer glow */
+    0 0 60px rgba(16,185,129,0.18),
+    0 0 120px rgba(6,182,212,0.08),
+    /* depth layers */
+    0 40px 80px rgba(0,0,0,0.75),
+    0 80px 120px rgba(0,0,0,0.5),
+    /* inner bevel */
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    inset 0 -1px 0 rgba(0,0,0,0.5);
+  border: 1.5px solid rgba(255,255,255,0.07);
+  padding: 18px 18px 42px;
+  transform-style: preserve-3d;
+}
+
+/* Top-edge LED strip glow */
+.monitor-bezel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 15%;
+  right: 15%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(16,185,129,0.6) 30%,
+    rgba(6,182,212,0.8) 50%,
+    rgba(16,185,129,0.6) 70%,
+    transparent
+  );
+  box-shadow: 0 0 12px rgba(6,182,212,0.6);
+  animation: ledPulse 3s ease-in-out infinite;
+}
+
+/* Camera dot */
+.monitor-bezel::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #22d3ee 0%, #0e7490 100%);
+  box-shadow: 0 0 6px rgba(34,211,238,0.8);
+}
+
+/* ── SCREEN GLASS ─────────────────────────────────────────── */
+.monitor-screen-glass {
+  position: relative;
+  width: 100%;
+  /* Height = bezel height − top-pad (18) − bottom-pad (42) */
+  height: calc(100% - 0px);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #030611;
+  box-shadow:
+    inset 0 0 40px rgba(0,0,0,0.9),
+    inset 0 0 2px rgba(255,255,255,0.05);
+  /* Slight glass sheen overlay — pointer-events on children */
+  isolation: isolate;
+}
+
+/* Reflective glare overlay */
+.monitor-screen-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255,255,255,0.03) 0%,
+    rgba(255,255,255,0.00) 40%,
+    rgba(255,255,255,0.015) 60%,
+    rgba(255,255,255,0.00) 100%
+  );
+  border-radius: inherit;
+}
+
+/* Scanline texture */
+.monitor-screen-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0.04) 0px,
+    rgba(0,0,0,0.04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  border-radius: inherit;
+}
+
+/* ── SCREEN VIEWPORT (scrollable content area) ────────────── */
+#monitor-screen-viewport {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+/* Inner scroll track — GSAP animates translateY on this */
+#monitor-screen-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* Height = number_of_slides × 100% */
+  height: 500%;
+  will-change: transform;
+}
+
+/* ── INDIVIDUAL SCREEN SLIDES ────────────────────────────── */
+.monitor-slide {
+  position: relative;
+  width: 100%;
+  height: 20%; /* 100% / 5 slides */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Slide 1 — FindBack Homepage hero */
+.monitor-slide-1 {
+  background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+}
+
+/* Slide 2 — Browse / Lost & Found feed */
+.monitor-slide-2 {
+  background: linear-gradient(160deg, #022c22 0%, #064e3b 40%, #0f172a 100%);
+}
+
+/* Slide 3 — AI Radar match engine */
+.monitor-slide-3 {
+  background: linear-gradient(160deg, #0f0a2e 0%, #1e1b4b 40%, #042f2e 100%);
+}
+
+/* Slide 4 — Campus Map / Safe Hubs */
+.monitor-slide-4 {
+  background: linear-gradient(160deg, #030c1a 0%, #0c1a3a 40%, #0a1628 100%);
+}
+
+/* Slide 5 — Stats / Final CTA */
+.monitor-slide-5 {
+  background: linear-gradient(160deg, #1c0a2e 0%, #2d1b69 40%, #0f172a 100%);
+}
+
+/* ── MONITOR STAND ────────────────────────────────────────── */
+.monitor-stand-neck {
+  width: 70px;
+  height: 32px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #1a1a26 0%, #111118 100%);
+  clip-path: polygon(15% 0%, 85% 0%, 100% 100%, 0% 100%);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.monitor-stand-base {
+  width: 220px;
+  height: 16px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #181824 0%, #0e0e18 100%);
+  border-radius: 8px;
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.5),
+    0 0 40px rgba(16,185,129,0.06);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* ── SCROLL PROGRESS INDICATOR ───────────────────────────── */
+#monitor-progress-dots {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.monitor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.monitor-dot.active {
+  background: #10b981;
+  border-color: #34d399;
+  box-shadow: 0 0 10px rgba(16,185,129,0.6);
+  transform: scale(1.3);
+}
+
+/* ── SLIDE LABEL (bottom-left HUD) ───────────────────────── */
+#monitor-slide-label {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.monitor-label-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16,185,129,0.12);
+  border: 1px solid rgba(16,185,129,0.3);
+  backdrop-filter: blur(12px);
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.4s ease;
+}
+
+.monitor-label-pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16,185,129,0.8);
+  animation: ledPulse 1.5s ease-in-out infinite;
+}
+
+/* ── SECTION INTRO TEXT (above monitor) ──────────────────── */
+#monitor-intro-text {
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 20;
+  white-space: nowrap;
+}
+
+#monitor-intro-text .eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #10b981;
+  opacity: 0.85;
+  display: block;
+  margin-bottom: 4px;
+}
+
+#monitor-intro-text .headline {
+  font-size: clamp(18px, 2.5vw, 28px);
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+/* ── LED PULSE ANIMATION ──────────────────────────────────── */
+@keyframes ledPulse {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1; }
+}
+
+/* ── MONITOR SIDE SHADOW (depth planes) ──────────────────── */
+.monitor-shadow-plane {
+  position: absolute;
+  bottom: -60px;
+  left: 50%;
+  transform: translateX(-50%) rotateX(80deg) scaleX(0.9);
+  width: 90%;
+  height: 80px;
+  background: radial-gradient(ellipse 80% 50% at 50% 100%,
+    rgba(16,185,129,0.15) 0%,
+    rgba(0,0,0,0.5) 60%,
+    transparent 100%
+  );
+  filter: blur(16px);
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+/* ── RESPONSIVE SCALING ───────────────────────────────────── */
+@media (max-width: 1100px) {
+  .monitor-bezel { width: 680px; height: 440px; padding: 14px 14px 36px; }
+}
+
+@media (max-width: 800px) {
+  .monitor-bezel { width: 480px; height: 320px; padding: 10px 10px 28px; border-radius: 12px 12px 6px 6px; }
+  .monitor-stand-neck { width: 50px; height: 24px; }
+  .monitor-stand-base { width: 160px; height: 12px; }
+  #monitor-intro-text .headline { font-size: 18px; }
+}
+
+@media (max-width: 520px) {
+  .monitor-bezel { width: 320px; height: 220px; padding: 8px 8px 22px; }
+  .monitor-stand-neck { width: 36px; height: 18px; }
+  .monitor-stand-base { width: 110px; height: 10px; }
+  #monitor-progress-dots { right: 10px; }
+  #monitor-slide-label { bottom: 18px; }
+}
+
+/* ── REDUCED MOTION OVERRIDES ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .monitor-bezel::before { animation: none !important; }
+  .monitor-label-pill .dot { animation: none !important; }
+  .monitor-wrap,
+  .monitor-scene,
+  #monitor-screen-track { transition: none !important; will-change: auto; }
+}

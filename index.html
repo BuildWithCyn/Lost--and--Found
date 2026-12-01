@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FindBack — Smart Campus & Public Spaces Lost & Found Ecosystem</title>
+  <!-- Tailwind CSS CDN with Dark Mode Support -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            accent: {
+              50: '#eef2ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="3D/item-cards-3d.css">
+  <link rel="stylesheet" href="cinematic-3d-reveal.css">
+  <!-- Three.js (Local with CDN fallback) -->
+  <script src="lib/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+  <!-- Optional Lenis Smooth Scrolling -->
+  <script src="lib/lenis.min.js"></script>
+  <!-- GSAP & ScrollTrigger CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col font-['Plus_Jakarta_Sans',sans-serif] transition-colors duration-200">
+
+  <!-- ==================== FINDBACK NEURAL ATMOSPHERE BACKGROUND ==================== -->
+  <div id="findback-neural-atmosphere" class="fixed inset-0 pointer-events-none -z-10 overflow-hidden" aria-hidden="true">
+    <!-- Deep Base Mesh Gradient -->
+    <div class="neural-base-gradient"></div>
+    
+    <!-- Moving Aurora Light Effects -->
+    <div class="aurora-blob aurora-blob-1"></div>
+    <div class="aurora-blob aurora-blob-2"></div>
+    <div class="aurora-blob aurora-blob-3"></div>
+    <div class="aurora-blob aurora-blob-4"></div>
+    
+    <!-- Floating Particles & Neural Network Connections with AI Radar Scanning Pulses -->
+    <canvas id="neural-canvas"></canvas>
+    
+    <!-- Subtle Tech Grid & Edge Vignette -->
+    <div class="neural-grid-overlay"></div>
+    <div class="neural-vignette"></div>
+  </div>
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white text-xs sm:text-sm font-medium py-2 px-4 text-center flex items-center justify-center gap-2 shadow-sm">
+    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm">FindBack v2.0 Production</span>
+    <span class="hidden sm:inline">"Lost something? Let FindBack help you find it."</span>
+    <button onclick="openPitchModal()" class="underline hover:text-emerald-100 font-semibold ml-2 cursor-pointer transition">View Pitch Deck</button>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo -->
+        <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer shrink-0" onclick="switchTab('feed')">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
+            <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+          </div>
+          <div class="shrink-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">Find<span class="text-emerald-600 dark:text-emerald-400">Back</span></span>
+              <span class="text-[9px] uppercase font-extrabold tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">Live</span>
+            </div>
+            <p class="text-[10px] text-slate-400 font-medium hidden sm:block">Campus & Public Spaces</p>
+          </div>
+        </div>
+
+        <!-- Center Nav Tabs -->
+        <nav class="hidden xl:flex items-center gap-0.5 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700 whitespace-nowrap shrink-0">
+          <button onclick="switchTab('feed')" id="nav-feed" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition active-tab whitespace-nowrap">
+            <span class="flex items-center gap-1.5"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Browse</span>
+          </button>
+          <button onclick="switchTab('campus-map')" id="nav-campus-map" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+            <span class="flex items-center gap-1.5"><i data-lucide="map" class="w-3.5 h-3.5 text-teal-500"></i> Map</span>
+          </button>
+          <button onclick="switchTab('ai-radar')" id="nav-ai-radar" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+            <span class="flex items-center gap-1.5 relative">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-500"></i> AI Radar
+              <span class="flex h-1.5 w-1.5 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+              </span>
+            </span>
+          </button>
+          <button onclick="switchTab('safetags')" id="nav-safetags" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+            <span class="flex items-center gap-1.5"><i data-lucide="qr-code" class="w-3.5 h-3.5 text-purple-500"></i> SafeTags</span>
+          </button>
+          <button onclick="switchTab('safe-hubs')" id="nav-safe-hubs" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+            <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-500"></i> Safe Hubs</span>
+          </button>
+          <button onclick="switchTab('rewards')" id="nav-rewards" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+            <span class="flex items-center gap-1.5"><i data-lucide="award" class="w-3.5 h-3.5 text-amber-500"></i> Rewards</span>
+          </button>
+          <button onclick="switchTab('security-portal')" id="nav-security-portal" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+            <span class="flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-slate-500"></i> Vault</span>
+          </button>
+        </nav>
+
+        <!-- Right Side Actions & Profile -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          
+          <!-- Sound FX Toggle -->
+          <button onclick="toggleSound()" id="sound-btn" title="Toggle UI Sound Effects" class="p-1.5 sm:p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+            <i data-lucide="volume-2" id="sound-icon" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" id="theme-btn" title="Toggle Dark/Light Mode" class="p-1.5 sm:p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+            <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Post Buttons -->
+          <button onclick="openReportModal('lost')" class="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 dark:bg-red-950/60 dark:text-red-300 dark:border-red-900 rounded-xl border border-red-200 transition shrink-0 whitespace-nowrap">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Lost Item
+          </button>
+          <button onclick="openReportModal('found')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm shadow-emerald-600/30 transition shrink-0 whitespace-nowrap">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Found Item
+          </button>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button onclick="toggleNotifications()" id="notif-btn" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 relative transition cursor-pointer">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="notif-badge" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-slate-900"></span>
+            </button>
+
+            <!-- Notification Dropdown -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 z-50 p-4 transition-all animate-scale-up">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-bold text-slate-800 dark:text-white text-sm">Notifications</h3>
+                  <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full font-bold">Real-time</span>
+                </div>
+                <button onclick="clearNotifications()" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Mark all read</button>
+              </div>
+              <div id="notif-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto mt-2">
+                <!-- Notifications injected via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile & Role Switcher -->
+          <div class="relative shrink-0">
+            <button onclick="toggleUserMenu()" class="shrink-0 flex items-center gap-1.5 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition border border-transparent hover:border-slate-200 dark:hover:border-slate-700">
+              <div class="relative shrink-0">
+                <img id="user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-500/30 shrink-0">
+                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border border-white dark:border-slate-900"></span>
+              </div>
+              <div class="text-left hidden 2xl:block">
+                <div class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1">
+                  <span id="user-name">Alex Rivera</span>
+                  <i data-lucide="check-circle" class="w-3 h-3 text-emerald-600"></i>
+                </div>
+                <div class="text-[10px] text-amber-600 dark:text-amber-400 font-bold flex items-center gap-0.5">
+                  <i data-lucide="award" class="w-3 h-3"></i> <span id="user-karma-badge">380 Karma</span>
+                </div>
+              </div>
+            </button>
+
+            <!-- User Menu Switcher -->
+            <div id="user-menu" class="hidden absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 z-50 p-3 animate-scale-up">
+              <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-2">
+                <p class="text-xs font-bold text-slate-800 dark:text-white" id="menu-user-name">Alex Rivera</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Student ID #8841 • Computer Science</p>
+                <div class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
+                  <i data-lucide="shield-check" class="w-3 h-3"></i> Verified Campus Identity
+                </div>
+              </div>
+              <p class="text-[10px] uppercase font-bold text-slate-400 px-3 py-1">Role Simulator (Switch Perspective)</p>
+              <button onclick="switchProfile('alex')" class="w-full text-left px-3 py-2 text-xs rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between font-medium">
+                <div>
+                  <div class="text-slate-900 dark:text-white font-semibold">Alex Rivera</div>
+                  <div class="text-[10px] text-slate-400">Owner (Lost MacBook & Earbuds)</div>
+                </div>
+                <span class="text-[10px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-300 font-bold">Owner</span>
+              </button>
+              <button onclick="switchProfile('sarah')" class="w-full text-left px-3 py-2 text-xs rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between font-medium">
+                <div>
+                  <div class="text-slate-900 dark:text-white font-semibold">Sarah Jenkins</div>
+                  <div class="text-[10px] text-slate-400">Finder (Top Good Samaritan)</div>
+                </div>
+                <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded font-bold">Finder</span>
+              </button>
+              <button onclick="switchProfile('officer')" class="w-full text-left px-3 py-2 text-xs rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between font-medium">
+                <div>
+                  <div class="text-slate-900 dark:text-white font-semibold">Officer Marcus</div>
+                  <div class="text-[10px] text-slate-400">Campus Security Administrator</div>
+                </div>
+                <span class="text-[10px] bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded font-bold">Admin</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-2 flex items-center justify-around text-xs">
+      <button onclick="switchTab('feed')" class="flex flex-col items-center gap-1 text-slate-600 dark:text-slate-400 font-medium py-1">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i> Browse
+      </button>
+      <button onclick="switchTab('campus-map')" class="flex flex-col items-center gap-1 text-teal-600 font-bold py-1">
+        <i data-lucide="map" class="w-4 h-4"></i> Map
+      </button>
+      <button onclick="switchTab('ai-radar')" class="flex flex-col items-center gap-1 text-emerald-600 font-bold py-1">
+        <i data-lucide="sparkles" class="w-4 h-4"></i> AI Radar
+      </button>
+      <button onclick="switchTab('safetags')" class="flex flex-col items-center gap-1 text-purple-600 font-medium py-1">
+        <i data-lucide="qr-code" class="w-4 h-4"></i> SafeTags
+      </button>
+      <button onclick="switchTab('rewards')" class="flex flex-col items-center gap-1 text-amber-500 font-medium py-1">
+        <i data-lucide="award" class="w-4 h-4"></i> Karma
+      </button>
+      <button onclick="switchTab('security-portal')" class="flex flex-col items-center gap-1 text-slate-500 font-medium py-1">
+        <i data-lucide="lock" class="w-4 h-4"></i> Vault
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+
+    <!-- ==================== CINEMATIC 3D PRODUCT REVEAL SHOWCASE ==================== -->
+    <section id="hero-banner" class="w-full mb-12">
+      <div id="cinematic-3d-showcase" class="relative w-full rounded-3xl overflow-hidden shadow-2xl border border-violet-500/20" aria-label="FindBack 3D Cinematic Reveal">
+        <!-- Pinned Viewport -->
+        <div id="cinematic-3d-pin">
+          <!-- Ambient Nebulae & Sci-Fi Depth Grid -->
+          <div class="c3d-nebula c3d-nebula-violet"></div>
+          <div class="c3d-nebula c3d-nebula-emerald"></div>
+          <div class="c3d-nebula c3d-nebula-pink"></div>
+          <div class="c3d-grid-floor"></div>
+          <div class="c3d-vignette"></div>
+
+          <!-- Laser Sweep Scan Beam -->
+          <div id="c3d-laser-sweep" class="c3d-laser-sweep"></div>
+
+          <!-- Three.js WebGL Canvas Container -->
+          <div id="cinematic-3d-canvas-wrap">
+            <canvas id="cinematic-3d-canvas"></canvas>
+          </div>
+
+          <!-- Floating Lost Items HUD Captions -->
+          <div id="caption-airpods" class="c3d-floating-caption top-16 left-8 sm:left-14">
+            <div class="c3d-caption-title"><i data-lucide="headphones" class="w-3.5 h-3.5 text-violet-400"></i> AirPods Pro (2nd Gen)</div>
+            <div class="c3d-caption-sub">Library 3rd Floor &bull; Lost</div>
+          </div>
+          <div id="caption-keys" class="c3d-floating-caption top-16 right-8 sm:right-24">
+            <div class="c3d-caption-title"><i data-lucide="key" class="w-3.5 h-3.5 text-amber-400"></i> Campus Key Fob</div>
+            <div class="c3d-caption-sub">Student Union &bull; Found</div>
+          </div>
+          <div id="caption-safetag" class="c3d-floating-caption bottom-24 left-8 sm:left-14">
+            <div class="c3d-caption-title"><i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-400"></i> SafeTag QR Sticker</div>
+            <div class="c3d-caption-sub">Holographic Asset Identity</div>
+          </div>
+          <div id="caption-bottle" class="c3d-floating-caption bottom-24 right-8 sm:right-24">
+            <div class="c3d-caption-title"><i data-lucide="coffee" class="w-3.5 h-3.5 text-teal-400"></i> Hydro Flask 32oz</div>
+            <div class="c3d-caption-sub">Engineering Hall &bull; Recovered</div>
+          </div>
+
+          <!-- HUD Header Telemetry -->
+          <div class="c3d-hud-header">
+            <div class="c3d-hud-badge">
+              <span class="flex h-2 w-2 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span>FINDBACK 3D REVEAL ENGINE</span>
+            </div>
+            <div class="c3d-hud-telemetry">
+              <span>SCROLL PROGRESSION:</span>
+              <span id="c3d-telemetry-val" class="c3d-telemetry-val">STAGE 01: DEEP SPACE ENTRANCE</span>
+            </div>
+          </div>
+
+          <!-- Right Stage Indicator Dots -->
+          <nav class="c3d-stage-nav" aria-label="3D Animation Stages">
+            <button class="c3d-stage-dot active" data-stage="1" title="Stage 1: Deep Space Entrance">
+              <span class="c3d-dot-circle"></span>
+              <span class="c3d-dot-label">01 Space</span>
+            </button>
+            <button class="c3d-stage-dot" data-stage="2" title="Stage 2: 360° Rotation">
+              <span class="c3d-dot-circle"></span>
+              <span class="c3d-dot-label">02 Spin 360°</span>
+            </button>
+            <button class="c3d-stage-dot" data-stage="3" title="Stage 3: Line-by-Line Construction">
+              <span class="c3d-dot-circle"></span>
+              <span class="c3d-dot-label">03 Wireframe</span>
+            </button>
+            <button class="c3d-stage-dot" data-stage="4" title="Stage 4: Interface Assembly">
+              <span class="c3d-dot-circle"></span>
+              <span class="c3d-dot-label">04 UI Assembly</span>
+            </button>
+            <button class="c3d-stage-dot" data-stage="5" title="Stage 5: Final Hero Stabilization">
+              <span class="c3d-dot-circle"></span>
+              <span class="c3d-dot-label">05 Settled</span>
+            </button>
+          </nav>
+
+          <!-- Smartphone Screen Assembly (Stages 4 & 5) -->
+          <div id="cinematic-screen-container" aria-hidden="true">
+            <!-- Dynamic Island Notch -->
+            <div class="phone-island">
+              <span class="island-camera-dot"></span>
+              <span class="text-[9px] font-mono font-bold text-emerald-400">AI MATCH 96%</span>
+              <span class="island-sensor-dot"></span>
+            </div>
+            <div class="phone-screen-glare"></div>
+
+            <!-- Screen Content Layers -->
+            <div class="phone-screen-content">
+              <!-- 1. Navigation Bar Component -->
+              <div class="phone-ui-nav">
+                <div class="phone-nav-logo">
+                  <i data-lucide="compass" class="w-4 h-4 text-emerald-400"></i>
+                  <span>FindBack</span>
+                </div>
+                <div class="flex items-center gap-1 text-[9px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
+                </div>
+              </div>
+
+              <!-- 2. Search Interface Component -->
+              <div class="phone-ui-search">
+                <div class="phone-search-box">
+                  <i data-lucide="search" class="w-3 h-3 text-slate-400"></i>
+                  <span>Search campus lost & found...</span>
+                </div>
+                <div class="phone-search-tags">
+                  <span class="phone-tag">💻 Laptops</span>
+                  <span class="phone-tag">🔑 Keys</span>
+                  <span class="phone-tag">🎧 AirPods</span>
+                  <span class="phone-tag">🪪 IDs</span>
+                </div>
+              </div>
+
+              <!-- 3. Lost & Found Cards Component -->
+              <div class="phone-ui-cards">
+                <div class="phone-card-item">
+                  <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=200&auto=format&fit=crop&q=80" alt="MacBook" class="phone-card-thumb">
+                  <div class="phone-card-info">
+                    <div class="flex items-center justify-between">
+                      <span class="phone-card-title">MacBook Pro 14"</span>
+                      <span class="text-[8px] font-bold text-red-400 bg-red-950/60 px-1 rounded">LOST</span>
+                    </div>
+                    <div class="phone-card-loc">Library 3rd Floor &bull; 10m ago</div>
+                  </div>
+                </div>
+                <div class="phone-card-item">
+                  <img src="https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=200&auto=format&fit=crop&q=80" alt="AirPods" class="phone-card-thumb">
+                  <div class="phone-card-info">
+                    <div class="flex items-center justify-between">
+                      <span class="phone-card-title">AirPods Pro Case</span>
+                      <span class="text-[8px] font-bold text-emerald-400 bg-emerald-950/60 px-1 rounded">FOUND</span>
+                    </div>
+                    <div class="phone-card-loc">Engineering Hall &bull; Just now</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. AI Matching Indicator Component -->
+              <div class="phone-ui-radar">
+                <div class="radar-gauge-wrap">
+                  <svg viewBox="0 0 44 44" class="w-full h-full transform -rotate-90">
+                    <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"></circle>
+                    <circle cx="22" cy="22" r="18" fill="none" stroke="#10b981" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="4"></circle>
+                  </svg>
+                  <span class="radar-gauge-num">96%</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[10px] font-black text-white flex items-center gap-1">
+                    <i data-lucide="sparkles" class="w-3 h-3 text-emerald-400"></i> AI Match Radar
+                  </div>
+                  <div class="text-[8px] text-emerald-300">Neural Visual & Loc Match: Confirmed</div>
+                </div>
+              </div>
+
+              <!-- 5. Safe Handover Interface Component -->
+              <div class="phone-ui-handover">
+                <div class="flex items-center justify-between text-[9px] font-bold text-indigo-200">
+                  <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3 text-indigo-400"></i> Safe Hub 04 Checkpoint</span>
+                  <span class="text-[8px] bg-indigo-500/30 text-indigo-300 px-1.5 py-0.5 rounded">PIN Verified</span>
+                </div>
+                <div class="phone-pin-boxes">
+                  <span class="phone-pin-digit">8</span>
+                  <span class="phone-pin-digit">4</span>
+                  <span class="phone-pin-digit">2</span>
+                  <span class="phone-pin-digit">1</span>
+                  <span class="phone-pin-digit">9</span>
+                  <span class="phone-pin-digit">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Text & CTA Overlay (Reveals in Stage 5) -->
+          <div class="c3d-hero-overlay">
+            <div class="c3d-hero-left">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold border border-emerald-500/30 flex items-center gap-1.5 backdrop-blur-md">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  FindBack 3D Ecosystem Reveal
+                </span>
+              </div>
+              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight mb-4 text-white">
+                Lost something? <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-indigo-300">Let FindBack help you find it.</span>
+              </h1>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6 font-normal max-w-xl">
+                The centralized university recovery platform. Powered by neural image matching, anonymous blind ownership verification, designated safe handover hubs, and Good Samaritan rewards.
+              </p>
+              <div class="flex flex-wrap items-center gap-3">
+                <button onclick="openReportModal('lost')" class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm transition shadow-lg shadow-red-600/30 flex items-center gap-2 cursor-pointer">
+                  <i data-lucide="search" class="w-4 h-4"></i> Report Lost Item
+                </button>
+                <button onclick="openReportModal('found')" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/25 flex items-center gap-2 cursor-pointer">
+                  <i data-lucide="package-check" class="w-4 h-4"></i> I Found Something
+                </button>
+                <button onclick="openScanModal()" class="px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-sm transition shadow-lg shadow-purple-600/20 flex items-center gap-2 cursor-pointer">
+                  <i data-lucide="scan" class="w-4 h-4"></i> Scan SafeTag QR
+                </button>
+                <button onclick="scrollToStory()" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition border border-white/10 flex items-center gap-2 cursor-pointer">
+                  <i data-lucide="play-circle" class="w-4 h-4 text-teal-300"></i> Explore Journey
+                </button>
+              </div>
+            </div>
+
+            <div class="c3d-hero-right">
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-emerald-500/30 backdrop-blur-md shadow-xl">
+                <div class="text-2xl font-black text-emerald-400">92.4%</div>
+                <div class="text-xs text-slate-300 font-semibold">Recovery Match Rate</div>
+                <div class="text-[10px] text-slate-400 mt-1">Autonomous multimodal correlation</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-indigo-500/30 backdrop-blur-md shadow-xl">
+                <div class="text-2xl font-black text-indigo-300">&lt; 3.8 hrs</div>
+                <div class="text-xs text-slate-300 font-semibold">Avg. Claim Handshake</div>
+                <div class="text-[10px] text-slate-400 mt-1">Designated physical Safe Hubs</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-amber-500/30 backdrop-blur-md shadow-xl">
+                <div class="text-2xl font-black text-amber-400">1,450+</div>
+                <div class="text-xs text-slate-300 font-semibold">Safely Returned Items</div>
+                <div class="text-[10px] text-slate-400 mt-1">Zero identity exposure</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HUD Footer Navigation & Controls -->
+          <div class="c3d-hud-footer">
+            <div class="c3d-scroll-invitation">
+              <div class="c3d-mouse-icon">
+                <span class="c3d-mouse-wheel"></span>
+              </div>
+              <span>Scroll down to construct &bull; Scrub to rotate 3D device</span>
+            </div>
+            <div class="c3d-footer-actions">
+              <button id="c3d-btn-replay" class="c3d-action-btn c3d-btn-replay">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Replay Reveal
+              </button>
+              <button id="c3d-btn-skip" class="c3d-action-btn c3d-btn-skip">
+                <span>Skip to App</span> <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CINEMATIC STORYTELLING JOURNEY ==================== -->
+    <div id="storytelling-journey" class="space-y-16 mb-16">
+
+      <!-- ==================== CHAPTER 2: AI-POWERED DISCOVERY ==================== -->
+      <section id="story-ai" class="story-chapter p-6 sm:p-10">
+        <div class="max-w-3xl mb-8">
+          <div class="story-reveal inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3 border border-emerald-500/30">
+            <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Chapter 02 &bull; Neural Vision Engine
+          </div>
+          <h2 class="story-reveal text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
+            Instant Multimodal Vision & Semantic Correlation
+          </h2>
+          <p class="story-reveal text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+            FindBack replaces endless scrolling with machine vision. When you upload a photo or write a description, neural embeddings match textures, colors, OCR serials, and locations in milliseconds.
+          </p>
+        </div>
+
+        <!-- Interactive AI Holographic Scanner Stage -->
+        <div id="ai-scanner-stage" class="relative rounded-2xl bg-slate-950 p-6 sm:p-8 text-white border border-emerald-500/30 overflow-hidden shadow-2xl">
+          <div class="ai-scanline-bg absolute inset-0 pointer-events-none"></div>
+          
+          <!-- Moving Laser Scan Beam -->
+          <div id="ai-laser-beam"></div>
+
+          <!-- Scanner Top Status HUD -->
+          <div class="flex items-center justify-between border-b border-emerald-500/20 pb-4 mb-6 text-xs font-mono">
+            <div class="flex items-center gap-2 text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>FINDBACK NEURAL MATRIX v2.4 // ACTIVE SCAN</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-4 text-slate-400">
+              <span>MODEL: DINOv2-MULTIMODAL</span>
+              <span>EMBEDDING: 1536-D</span>
+            </div>
+          </div>
+
+          <!-- Dual Card Comparison Layout -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            
+            <!-- Left: Lost Report Input -->
+            <div id="ai-scanner-left-card" class="bg-slate-900/90 rounded-2xl p-4 border border-slate-700/80 relative">
+              <div class="flex items-center justify-between mb-3 text-xs">
+                <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold border border-red-500/30">Lost Item Report #8841</span>
+                <span class="text-slate-400 text-[11px]">Alex Rivera &bull; 10:14 AM</span>
+              </div>
+              <div class="relative rounded-xl overflow-hidden mb-3">
+                <img src="https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=600&auto=format&fit=crop&q=80" alt="Lost Target" class="w-full h-40 sm:h-48 object-cover">
+                <!-- Neural Bounding Box -->
+                <div class="absolute inset-4 border-2 border-dashed border-emerald-400 rounded-lg pointer-events-none flex flex-col justify-between p-2">
+                  <div class="text-[9px] font-mono bg-emerald-500 text-slate-950 font-bold px-1.5 py-0.5 rounded w-max">AIRPODS_PRO_CASE: 99.2%</div>
+                  <div class="text-[9px] font-mono bg-cyan-500 text-slate-950 font-bold px-1.5 py-0.5 rounded w-max self-end">SILICONE_BLACK: 98.4%</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-300 font-medium">"Apple AirPods Pro 2nd Gen in black silicone sleeve with silver carabiner"</p>
+            </div>
+
+            <!-- Right: Found Item Correlated -->
+            <div id="ai-scanner-right-card" class="bg-slate-900/90 rounded-2xl p-4 border border-emerald-500/50 relative shadow-lg shadow-emerald-500/10">
+              <div class="flex items-center justify-between mb-3 text-xs">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">Found Turn-In #9102</span>
+                <span class="text-emerald-400 text-[11px]">Central Library Desk &bull; 10:52 AM</span>
+              </div>
+              <div class="relative rounded-xl overflow-hidden mb-3">
+                <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&auto=format&fit=crop&q=80" alt="Found Item" class="w-full h-40 sm:h-48 object-cover">
+                <!-- Neural Target Box -->
+                <div class="absolute inset-4 border-2 border-emerald-400 rounded-lg pointer-events-none flex flex-col justify-between p-2 bg-emerald-500/10">
+                  <div class="text-[9px] font-mono bg-emerald-500 text-slate-950 font-bold px-1.5 py-0.5 rounded w-max">MATCH_CANDIDATE: ID-2</div>
+                  <div class="text-[9px] font-mono bg-emerald-400 text-slate-950 font-bold px-1.5 py-0.5 rounded w-max self-end">CARABINER_DETECTED</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-300 font-medium">"Black silicone AirPods case found at 3rd floor reading desk with silver clip"</p>
+            </div>
+
+          </div>
+
+          <!-- Center Correlation Dial -->
+          <div class="mt-6 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                <svg class="w-20 h-20" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none"/>
+                  <circle id="ai-match-dial-ring" cx="50" cy="50" r="42" stroke="#10b981" stroke-width="8" fill="none" stroke-linecap="round"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="ai-match-dial-number" class="text-base font-black text-emerald-400">96.4%</span>
+                  <span class="text-[8px] font-mono uppercase text-slate-400">MATCH</span>
+                </div>
+              </div>
+              <div>
+                <div class="text-sm font-bold text-white flex items-center gap-2">
+                  <span>High-Confidence Correlation Detected</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Auto-Flagged</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Color signature, accessory type, and timestamp match with 96.4% forensic certainty.</p>
+              </div>
+            </div>
+
+            <button onclick="openLiveDemoScan()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition flex items-center gap-2 shrink-0 cursor-pointer">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i> Inspect Diagnostics
+            </button>
+          </div>
+
+          <!-- Feature Correlation Pills -->
+          <div id="ai-correlation-pills" class="mt-4 flex flex-wrap gap-2 pt-2 text-[11px] font-mono">
+            <span class="ai-correlation-pill px-2.5 py-1 rounded-lg bg-slate-900 border border-emerald-500/30 text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> Texture Vector: Matte Silicone (98.7%)
+            </span>
+            <span class="ai-correlation-pill px-2.5 py-1 rounded-lg bg-slate-900 border border-teal-500/30 text-teal-300 flex items-center gap-1.5">
+              <i data-lucide="check" class="w-3 h-3 text-teal-400"></i> Metal Accessory: Silver Carabiner
+            </span>
+            <span class="ai-correlation-pill px-2.5 py-1 rounded-lg bg-slate-900 border border-indigo-500/30 text-indigo-300 flex items-center gap-1.5">
+              <i data-lucide="check" class="w-3 h-3 text-indigo-400"></i> Location Delta: Same Building Zone (&lt; 20m)
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 3: SMART CAMPUS NETWORK ==================== -->
+      <section id="story-network" class="story-chapter p-6 sm:p-10">
+        <div class="max-w-3xl mb-8">
+          <div class="story-reveal inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 text-xs font-bold uppercase tracking-wider mb-3 border border-teal-500/30">
+            <i data-lucide="network" class="w-3.5 h-3.5"></i> Chapter 03 &bull; Connected Campus Grid
+          </div>
+          <h2 class="story-reveal text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
+            12 Interconnected Physical & Digital Recovery Nodes
+          </h2>
+          <p class="story-reveal text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+            Central Library, Student Union, Science Complex, Engineering Hall, and Campus Security are synchronized in real-time. Drop off an item anywhere, and the entire campus ecosystem updates instantly.
+          </p>
+        </div>
+
+        <!-- Campus Network Interactive Topology Stage -->
+        <div id="campus-network-stage" class="relative rounded-2xl bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-6 sm:p-10 border border-teal-500/30 shadow-2xl overflow-hidden">
+          
+          <!-- Background Grid Overlay -->
+          <div class="absolute inset-0 bg-[radial-gradient(#14b8a6_1px,transparent_1px)] [background-size:28px_28px] opacity-10"></div>
+
+          <!-- Interactive SVG Network Mesh -->
+          <div class="relative w-full aspect-[16/9] max-h-[380px] flex items-center justify-center">
+            <svg class="w-full h-full" viewBox="0 0 800 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Network Lines -->
+              <path class="network-connection-line" d="M 160 120 L 400 90" />
+              <path class="network-connection-line" d="M 400 90 L 640 130" />
+              <path class="network-connection-line" d="M 160 120 L 260 330" />
+              <path class="network-connection-line" d="M 400 90 L 400 240" />
+              <path class="network-connection-line" d="M 640 130 L 560 330" />
+              <path class="network-connection-line" d="M 260 330 L 400 240" />
+              <path class="network-connection-line" d="M 400 240 L 560 330" />
+              <path class="network-connection-line" d="M 260 330 L 560 330" stroke-dasharray="4 4" />
+
+              <!-- Node 1: Central Library (Primary Hub) -->
+              <g class="network-node-beacon" transform="translate(160, 120)">
+                <circle class="node-pulse-ring" r="26" fill="rgba(16, 185, 129, 0.25)" />
+                <circle r="14" fill="#059669" stroke="#34d399" stroke-width="2" />
+                <text x="0" y="32" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">Central Library Hub</text>
+                <text x="0" y="46" fill="#10b981" font-size="9" text-anchor="middle">8 Lockers Active</text>
+              </g>
+
+              <!-- Node 2: Science Complex -->
+              <g class="network-node-beacon" transform="translate(400, 90)">
+                <circle class="node-pulse-ring" r="22" fill="rgba(6, 182, 212, 0.25)" />
+                <circle r="12" fill="#0891b2" stroke="#22d3ee" stroke-width="2" />
+                <text x="0" y="30" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">Science Hall</text>
+                <text x="0" y="44" fill="#22d3ee" font-size="9" text-anchor="middle">Sync &bull; 4ms</text>
+              </g>
+
+              <!-- Node 3: Student Union -->
+              <g class="network-node-beacon" transform="translate(640, 130)">
+                <circle class="node-pulse-ring" r="24" fill="rgba(245, 158, 11, 0.25)" />
+                <circle r="13" fill="#d97706" stroke="#fbbf24" stroke-width="2" />
+                <text x="0" y="32" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">Student Union</text>
+                <text x="0" y="46" fill="#fbbf24" font-size="9" text-anchor="middle">Front Desk Online</text>
+              </g>
+
+              <!-- Node 4: Engineering Hall -->
+              <g class="network-node-beacon" transform="translate(260, 330)">
+                <circle class="node-pulse-ring" r="20" fill="rgba(168, 85, 247, 0.25)" />
+                <circle r="12" fill="#7e22ce" stroke="#c084fc" stroke-width="2" />
+                <text x="0" y="30" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">Engineering Center</text>
+                <text x="0" y="44" fill="#c084fc" font-size="9" text-anchor="middle">Safe Drop Bay</text>
+              </g>
+
+              <!-- Node 5: Campus Security Vault (HQ) -->
+              <g class="network-node-beacon" transform="translate(400, 240)">
+                <circle class="node-pulse-ring" r="30" fill="rgba(99, 102, 241, 0.3)" />
+                <circle r="16" fill="#4338ca" stroke="#818cf8" stroke-width="3" />
+                <text x="0" y="36" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">Campus Security HQ</text>
+                <text x="0" y="50" fill="#818cf8" font-size="9" font-weight="bold" text-anchor="middle">Master Vault</text>
+              </g>
+
+              <!-- Node 6: Sports Pavilion -->
+              <g class="network-node-beacon" transform="translate(560, 330)">
+                <circle class="node-pulse-ring" r="20" fill="rgba(16, 185, 129, 0.25)" />
+                <circle r="12" fill="#059669" stroke="#34d399" stroke-width="2" />
+                <text x="0" y="30" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">Sports Complex</text>
+                <text x="0" y="44" fill="#34d399" font-size="9" text-anchor="middle">Locker Pod 03</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bottom Telemetry Metric Cards -->
+          <div id="network-hubs-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-800 text-xs">
+            <div class="network-hub-card p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                <i data-lucide="radio" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="font-bold text-white">Live Node Latency</div>
+                <div class="text-[11px] text-slate-400">&lt; 12ms WebSocket push updates</div>
+              </div>
+            </div>
+            <div class="network-hub-card p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold">
+                <i data-lucide="map-pin" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="font-bold text-white">12 Verified Hubs</div>
+                <div class="text-[11px] text-slate-400">Guaranteed drop & pickup kiosks</div>
+              </div>
+            </div>
+            <div class="network-hub-card p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="font-bold text-white">Chain of Custody</div>
+                <div class="text-[11px] text-slate-400">Cryptographically signed logs</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 text-center">
+            <button onclick="switchTab('campus-map')" class="text-xs text-teal-400 hover:text-teal-300 font-bold inline-flex items-center gap-1.5 transition">
+              Open Full Interactive Campus SVG Map &rarr;
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 4: SAFE HANDOVER ==================== -->
+      <section id="story-handover" class="story-chapter p-6 sm:p-10">
+        <div class="max-w-3xl mb-8">
+          <div class="story-reveal inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-bold uppercase tracking-wider mb-3 border border-purple-500/30">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Chapter 04 &bull; Trust Architecture
+          </div>
+          <h2 class="story-reveal text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
+            Anonymous Blind Verification. Zero Awkward Encounters.
+          </h2>
+          <p class="story-reveal text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+            No meeting strangers in unlit parking lots. No exposing personal phone numbers or dorm addresses. FindBack's 3-step digital handshake ensures secure, verified return.
+          </p>
+        </div>
+
+        <!-- 3-Step Handshake Progression Cards -->
+        <div id="handover-steps-container" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          
+          <!-- Step 1: Blind Challenge -->
+          <div class="handover-step-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md relative">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-black text-sm mb-4">
+              01
+            </div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Blind Challenge Verification</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+              The finder sets a secret question (e.g. <em>"What sticker is on the bottle?"</em>). The claimant answers privately; answers are cryptographically matched without exposing data.
+            </p>
+            <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900 text-[11px] font-mono text-purple-800 dark:text-purple-300">
+              <span class="font-bold">&bull; Question:</span> "Silicone sleeve color?"<br>
+              <span class="font-bold">&bull; Blind Answer:</span> [Hash Verified]
+            </div>
+          </div>
+
+          <!-- Step 2: Hub Locker Drop -->
+          <div class="handover-step-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md relative">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-sm mb-4">
+              02
+            </div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Smart Locker Deposit</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+              The finder drops the verified item at any 24/7 Smart Locker Hub or Central Library desk, instantly unlocking 150 Good Samaritan Karma points.
+            </p>
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-[11px] font-mono text-emerald-800 dark:text-emerald-300">
+              <span class="font-bold">&bull; Locker:</span> Bay 1 - Locker 04<br>
+              <span class="font-bold">&bull; Reward:</span> +150 Karma Points Credited
+            </div>
+          </div>
+
+          <!-- Step 3: Dynamic PIN Handshake -->
+          <div class="handover-step-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md relative">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black text-sm mb-4">
+              03
+            </div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Dynamic Release PIN</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+              The confirmed owner receives a single-use 6-digit release PIN and barcode. They retrieve their belonging at their convenience with zero awkward meetings.
+            </p>
+            <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 text-[11px] font-mono text-indigo-800 dark:text-indigo-300">
+              <span class="font-bold">&bull; Handshake PIN:</span> 849-201<br>
+              <span class="font-bold">&bull; Status:</span> Ready for Pickup (24h Window)
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Simulated Smart Locker HUD -->
+        <div id="smart-locker-sim" class="rounded-2xl bg-slate-950 p-6 border border-purple-500/30 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="sim-locker-icon" class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold shrink-0">
+              <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono text-slate-400">SMART LOCKER SIMULATOR</span>
+                <span id="sim-locker-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">BAY 1 ACTIVE</span>
+              </div>
+              <div id="sim-locker-status" class="text-sm font-bold text-slate-200 font-mono mt-1">
+                AWAITING CLAIMANT CRYPTOGRAPHIC HANDSHAKE
+              </div>
+            </div>
+          </div>
+
+          <button onclick="switchTab('safe-hubs')" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition flex items-center gap-2 shrink-0 cursor-pointer">
+            <i data-lucide="shield" class="w-3.5 h-3.5"></i> View Safe Hubs Directory
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== VIEW 1: BROWSE FEED ==================== -->
+    <section id="view-feed" class="view-panel">
+      
+      <!-- Search & Filters Toolbar -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs mb-6 space-y-3">
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="search-input" oninput="renderItems()" placeholder="Search by name, brand, color, location, or tag (e.g. 'AirPods', 'blue bottle', 'Carabiner')..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition text-slate-900 dark:text-white placeholder-slate-400">
+          </div>
+
+          <!-- Type Filters (All / Lost / Found / Returned) -->
+          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl self-start md:self-auto overflow-x-auto">
+            <button onclick="setItemFilter('all')" id="filter-all" class="filter-badge px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-700 shadow-xs text-slate-900 dark:text-white">All</button>
+            <button onclick="setItemFilter('lost')" id="filter-lost" class="filter-badge px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900">Lost</button>
+            <button onclick="setItemFilter('found')" id="filter-found" class="filter-badge px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900">Found</button>
+            <button onclick="setItemFilter('returned')" id="filter-returned" class="filter-badge px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900">Returned</button>
+          </div>
+
+          <!-- Location Dropdown -->
+          <select id="location-filter" onchange="renderItems()" class="px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+            <option value="all">📍 All Campus Locations</option>
+            <option value="Central Library">Central Library</option>
+            <option value="Engineering Hall">Engineering Hall</option>
+            <option value="Student Union Canteen">Student Union Canteen</option>
+            <option value="Campus Sports Gym">Campus Sports Gym</option>
+            <option value="Science Lecture Theatre">Science Lecture Theatre</option>
+            <option value="Campus Bus Stop">Campus Bus Stop</option>
+          </select>
+        </div>
+
+        <!-- Category Pills & Sort -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
+            <span class="text-slate-400 font-bold uppercase text-[10px] tracking-wider shrink-0">Category:</span>
+            <button onclick="setCategoryFilter('all')" class="cat-pill px-3 py-1 rounded-full font-bold transition bg-slate-900 dark:bg-white text-white dark:text-slate-900 shrink-0" data-cat="all">All</button>
+            <button onclick="setCategoryFilter('Electronics')" class="cat-pill px-3 py-1 rounded-full font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0" data-cat="Electronics">🎧 Electronics</button>
+            <button onclick="setCategoryFilter('IDs & Cards')" class="cat-pill px-3 py-1 rounded-full font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0" data-cat="IDs & Cards">🪪 IDs & Wallets</button>
+            <button onclick="setCategoryFilter('Keys')" class="cat-pill px-3 py-1 rounded-full font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0" data-cat="Keys">🔑 Keys</button>
+            <button onclick="setCategoryFilter('Bags & Bottles')" class="cat-pill px-3 py-1 rounded-full font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0" data-cat="Bags & Bottles">🎒 Bags & Bottles</button>
+            <button onclick="setCategoryFilter('Books & Stationery')" class="cat-pill px-3 py-1 rounded-full font-medium transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 shrink-0" data-cat="Books & Stationery">📚 Books</button>
+          </div>
+
+          <div class="flex items-center gap-2 self-end sm:self-auto text-xs text-slate-500">
+            <span class="text-[10px] uppercase font-bold text-slate-400">Sort By:</span>
+            <select id="sort-filter" onchange="renderItems()" class="bg-transparent font-bold text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer">
+              <option value="recent">Most Recent</option>
+              <option value="match">Highest AI Match</option>
+              <option value="urgent">Urgent First</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live AI Detection Alert Banner -->
+      <div id="ai-smart-alert" class="mb-6 p-4 rounded-3xl bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 dark:from-emerald-950/40 dark:via-teal-950/30 dark:to-indigo-950/40 border border-emerald-200 dark:border-emerald-800/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+        <div class="flex items-start gap-3">
+          <div class="p-2 bg-emerald-600 text-white rounded-2xl shadow-xs shrink-0 mt-0.5 sm:mt-0">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="text-xs font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">Live AI Vector Match Active</h4>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200">96% High Match Detected</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+              Multimodal analyzer paired <span class="font-bold text-slate-900 dark:text-white">"AirPods Pro in Black Case"</span> with Sarah Jenkins's found report from Central Library!
+            </p>
+          </div>
+        </div>
+        <button onclick="openAiRadarPair('item-1')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs shrink-0 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Compare In Radar
+        </button>
+      </div>
+
+      <!-- Items Grid -->
+      <div id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Rendered via JavaScript -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8">
+        <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-3">
+          <i data-lucide="package-search" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-800 dark:text-white">No items found matching your filters</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1 mb-4">Try altering your keywords, choosing another category, or register a new lost/found report.</p>
+        <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: INTERACTIVE CAMPUS MAP & HEATMAP ==================== -->
+    <section id="view-campus-map" class="view-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-xs font-bold mb-2">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Spatial Loss Intelligence
+            </div>
+            <h2 class="text-xl font-black text-slate-900 dark:text-white">Interactive Campus Lost & Found Map</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Live spatial visualization of active items and high-frequency loss zones across campus buildings.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">View Layer:</span>
+            <button onclick="toggleMapHeatmap(false)" id="btn-map-pins" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">Pins</button>
+            <button onclick="toggleMapHeatmap(true)" id="btn-map-heat" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">Heatmap</button>
+          </div>
+        </div>
+
+        <!-- Interactive SVG Campus Map -->
+        <div class="relative w-full h-[460px] bg-slate-100 dark:bg-slate-950 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden my-6 flex items-center justify-center">
+          
+          <!-- SVG Map Schema -->
+          <svg class="w-full h-full object-cover" viewBox="0 0 1000 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Campus Grounds / Walkways -->
+            <rect width="1000" height="600" class="fill-slate-100 dark:fill-slate-950"/>
+            <path d="M 150 300 Q 350 280 500 300 T 850 300" stroke="#cbd5e1" stroke-width="40" stroke-linecap="round" class="dark:stroke-slate-800"/>
+            <path d="M 500 100 L 500 500" stroke="#cbd5e1" stroke-width="35" stroke-linecap="round" class="dark:stroke-slate-800"/>
+            <path d="M 250 150 L 750 450" stroke="#e2e8f0" stroke-width="25" stroke-linecap="round" class="dark:stroke-slate-900"/>
+
+            <!-- Building 1: Central Library -->
+            <g class="cursor-pointer group" onclick="focusCampusBuilding('Central Library')">
+              <rect x="180" y="80" width="180" height="130" rx="16" class="fill-indigo-100 dark:fill-indigo-950/70 stroke-indigo-300 dark:stroke-indigo-700 transition group-hover:fill-indigo-200" stroke-width="2"/>
+              <text x="270" y="145" text-anchor="middle" class="fill-indigo-950 dark:fill-indigo-200 font-extrabold text-sm font-sans">Central Library</text>
+              <text x="270" y="170" text-anchor="middle" class="fill-indigo-600 dark:fill-indigo-400 font-bold text-xs font-sans">Hub &bull; 4 Items</text>
+            </g>
+
+            <!-- Building 2: Student Union Canteen -->
+            <g class="cursor-pointer group" onclick="focusCampusBuilding('Student Union Canteen')">
+              <rect x="620" y="80" width="200" height="130" rx="16" class="fill-amber-100 dark:fill-amber-950/70 stroke-amber-300 dark:stroke-amber-700 transition group-hover:fill-amber-200" stroke-width="2"/>
+              <text x="720" y="145" text-anchor="middle" class="fill-amber-950 dark:fill-amber-200 font-extrabold text-sm font-sans">Student Union</text>
+              <text x="720" y="170" text-anchor="middle" class="fill-amber-600 dark:fill-amber-400 font-bold text-xs font-sans">Canteen &bull; 3 Items</text>
+            </g>
+
+            <!-- Building 3: Engineering Hall -->
+            <g class="cursor-pointer group" onclick="focusCampusBuilding('Engineering Hall')">
+              <rect x="140" y="380" width="220" height="140" rx="16" class="fill-teal-100 dark:fill-teal-950/70 stroke-teal-300 dark:stroke-teal-700 transition group-hover:fill-teal-200" stroke-width="2"/>
+              <text x="250" y="445" text-anchor="middle" class="fill-teal-950 dark:fill-teal-200 font-extrabold text-sm font-sans">Engineering Hall</text>
+              <text x="250" y="470" text-anchor="middle" class="fill-teal-700 dark:fill-teal-400 font-bold text-xs font-sans">Labs &bull; 2 Items</text>
+            </g>
+
+            <!-- Building 4: Science Lecture Theatre -->
+            <g class="cursor-pointer group" onclick="focusCampusBuilding('Science Lecture Theatre')">
+              <rect x="640" y="380" width="220" height="140" rx="16" class="fill-purple-100 dark:fill-purple-950/70 stroke-purple-300 dark:stroke-purple-700 transition group-hover:fill-purple-200" stroke-width="2"/>
+              <text x="750" y="445" text-anchor="middle" class="fill-purple-950 dark:fill-purple-200 font-extrabold text-sm font-sans">Science Complex</text>
+              <text x="750" y="470" text-anchor="middle" class="fill-purple-700 dark:fill-purple-400 font-bold text-xs font-sans">Lecture Halls &bull; 3 Items</text>
+            </g>
+
+            <!-- Building 5: Main Quad & Campus Security Vault (Center) -->
+            <g class="cursor-pointer group" onclick="focusCampusBuilding('Campus Sports Gym')">
+              <circle cx="500" cy="300" r="70" class="fill-emerald-100 dark:fill-emerald-950/80 stroke-emerald-400 dark:stroke-emerald-600 group-hover:fill-emerald-200 transition" stroke-width="3"/>
+              <text x="500" y="295" text-anchor="middle" class="fill-emerald-950 dark:fill-emerald-200 font-extrabold text-sm font-sans">Central Quad</text>
+              <text x="500" y="320" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-400 font-bold text-[11px] font-sans">Safe Hub Bay #1</text>
+            </g>
+
+            <!-- Heatmap Overlays (Toggleable) -->
+            <g id="heatmap-layer" class="hidden opacity-60">
+              <circle cx="270" cy="145" r="90" fill="url(#heat-grad-red)"/>
+              <circle cx="720" cy="145" r="75" fill="url(#heat-grad-orange)"/>
+              <circle cx="500" cy="300" r="100" fill="url(#heat-grad-yellow)"/>
+            </g>
+
+            <!-- Gradients -->
+            <defs>
+              <radialGradient id="heat-grad-red" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="heat-grad-orange" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="heat-grad-yellow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#eab308" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#eab308" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+          </svg>
+
+          <!-- Interactive Floating Map Tooltip -->
+          <div id="map-tooltip" class="absolute bottom-5 left-5 right-5 sm:right-auto sm:max-w-sm bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl transition-all">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                <h4 id="tooltip-title" class="font-bold text-xs text-slate-900 dark:text-white">Central Library Selected</h4>
+              </div>
+              <span id="tooltip-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">4 Active Items</span>
+            </div>
+            <p id="tooltip-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              Highest loss category: Electronics & Water Bottles. Safe Locker #1 active at front desk.
+            </p>
+            <div class="mt-3 flex gap-2">
+              <button onclick="filterFeedToBuilding()" class="w-full py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">Show Items in Feed</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: AI MATCH RADAR ==================== -->
+    <section id="view-ai-radar" class="view-panel hidden space-y-6">
+      
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-bold mb-2">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Multimodal Vector Matching Engine
+            </div>
+            <h2 class="text-xl font-black text-slate-900 dark:text-white">AI Correlation Radar & Diagnostic Matrix</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Computes visual cosine similarity, semantic text embeddings, location proximity, and timestamp decay.</p>
+          </div>
+          <button onclick="triggerReScan()" id="rescan-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-xs">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Re-Calculate All Matches
+          </button>
+        </div>
+
+        <!-- Radar Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Active High Correlation Pairs</span>
+            <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">3 Pairs Detected</div>
+            <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Confidence threshold >88%</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Multimodal Neural Precision</span>
+            <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">94.8% Avg</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Vision vector embeddings</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Anti-Fraud Safeguard</span>
+            <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">Blind Quiz Active</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Ownership verification challenge</p>
+          </div>
+        </div>
+
+        <!-- Match Pairs List -->
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+          <span>Correlated Pairs Ready for Handshake</span>
+          <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-full">Requires Blind Quiz</span>
+        </h3>
+
+        <div id="ai-matches-container" class="space-y-4">
+          <!-- Populated via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SAFETAGS (QR ASSET TAGGING) ==================== -->
+    <section id="view-safetags" class="view-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs">
+        
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 text-xs font-bold mb-2">
+              <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Preventative Asset Protection
+            </div>
+            <h2 class="text-xl font-black text-slate-900 dark:text-white">FindBack SafeTags &bull; Printable QR Stickers</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Stick durable FindBack QR codes on your laptop, water bottle, and keys. When scanned, anyone can notify you instantly without seeing your phone number!
+            </p>
+          </div>
+          <button onclick="openScanModal()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-xs">
+            <i data-lucide="scan" class="w-4 h-4"></i> Simulate QR Camera Scan
+          </button>
+        </div>
+
+        <!-- SafeTag Generator Card -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 my-6">
+          
+          <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-4">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="printer" class="w-4 h-4 text-purple-600"></i> Generate a New Personal SafeTag
+            </h3>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Item Label / Name</label>
+              <input type="text" id="tag-label-input" value="Alex's MacBook Air (CS Dept)" oninput="updateTagPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+              <select id="tag-category-input" onchange="updateTagPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white">
+                <option value="Laptop / Tablet">💻 Laptop / Tablet</option>
+                <option value="Keys & Keychain">🔑 Keys & Keychain</option>
+                <option value="Water Bottle & Flask">💧 Water Bottle & Flask</option>
+                <option value="Backpack & Bag">🎒 Backpack & Bag</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Custom Reward Message for Finder</label>
+              <input type="text" id="tag-msg-input" value="Finder receives $10 reward + 150 Karma points!" oninput="updateTagPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white">
+            </div>
+            <div class="pt-2 flex items-center gap-3">
+              <button onclick="printSafeTag()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold transition flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-4 h-4"></i> Print Printable Sticker Sheet
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Sticker Preview -->
+          <div class="flex flex-col items-center justify-center p-8 rounded-3xl bg-gradient-to-tr from-purple-950 via-slate-900 to-indigo-950 text-white text-center border border-purple-500/30 relative">
+            <span class="text-[10px] uppercase font-bold tracking-widest text-purple-300 mb-2">Live Dynamic QR Sticker</span>
+            
+            <div class="bg-white p-5 rounded-2xl shadow-2xl border-4 border-purple-500/80 text-slate-900 flex flex-col items-center">
+              <div class="flex items-center gap-1 mb-2">
+                <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full"></span>
+                <span class="font-black text-xs">FINDBACK <span class="text-purple-600">SAFE-TAG</span></span>
+              </div>
+              
+              <!-- QR Code Mock Graphic -->
+              <div class="w-36 h-36 bg-slate-900 rounded-xl p-2 flex items-center justify-center relative overflow-hidden">
+                <div class="grid grid-cols-6 gap-1 w-full h-full">
+                  <div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-slate-900"></div><div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div>
+                  <div class="bg-white rounded-xs"></div><div class="bg-slate-900"></div><div class="bg-white rounded-xs"></div><div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-white rounded-xs"></div>
+                  <div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-purple-500 rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div>
+                  <div class="bg-slate-900"></div><div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-slate-900"></div><div class="bg-white rounded-xs"></div><div class="bg-slate-900"></div>
+                  <div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-slate-900"></div><div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div>
+                </div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-xs shadow-md">FB</div>
+                </div>
+              </div>
+
+              <div id="preview-tag-title" class="font-black text-xs mt-3 truncate max-w-[160px]">Alex's MacBook Air</div>
+              <div id="preview-tag-msg" class="text-[9px] text-slate-500 mt-0.5">Scan to return anonymously</div>
+              <div class="text-[8px] font-mono text-purple-700 mt-1 uppercase font-bold">TAG-ID #FB-8841-AR</div>
+            </div>
+
+            <p class="text-xs text-slate-300 mt-4 max-w-xs">
+              When a finder scans this sticker with their phone camera, it immediately opens a contact prompt without revealing your name, email, or room number.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: SAFE HUBS & VAULT ==================== -->
+    <section id="view-safe-hubs" class="view-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 text-xs font-bold mb-2">
+            <i data-lucide="shield" class="w-3.5 h-3.5"></i> Verified Campus Drop-Off Points
+          </div>
+          <h2 class="text-xl font-black text-slate-900 dark:text-white">Campus Safe Handover Hubs</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Prefer not meeting directly in person? Drop the found item at any official Campus Safe Hub. Security officers scan the item's QR code, securely lock it in a smart locker bay, and verify the owner.
+          </p>
+        </div>
+
+        <!-- Hubs Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
+          
+          <div class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition group">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+                <i data-lucide="landmark" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-full">Open 24/7</span>
+            </div>
+            <h3 class="font-bold text-slate-900 dark:text-white mt-3 text-sm">Central Library - Front Desk</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ground Floor, next to turnstiles. Staffed by student ambassadors & librarians.</p>
+            <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+              <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i> Smart Locker Bay 1</span>
+              <button onclick="simulateHubDrop('Central Library')" class="text-emerald-700 dark:text-emerald-400 font-bold hover:underline">Drop Off Here &rarr;</button>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition group">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold">
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-full">Open 24/7</span>
+            </div>
+            <h3 class="font-bold text-slate-900 dark:text-white mt-3 text-sm">Main Campus Security Station</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Gate 2 Security Office. Direct campus police dispatch & high-value vault.</p>
+            <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+              <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i> High-Value Vault</span>
+              <button onclick="simulateHubDrop('Campus Security Gate 2')" class="text-emerald-700 dark:text-emerald-400 font-bold hover:underline">Drop Off Here &rarr;</button>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition group">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-2xl bg-amber-600 text-white flex items-center justify-center font-bold">
+                <i data-lucide="coffee" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold px-2 py-0.5 rounded-full">8 AM – 9 PM</span>
+            </div>
+            <h3 class="font-bold text-slate-900 dark:text-white mt-3 text-sm">Student Union Center Hub</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Level 1 Information Booth, directly opposite the main dining hall.</p>
+            <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+              <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i> Smart Locker Bay 2</span>
+              <button onclick="simulateHubDrop('Student Union Center')" class="text-emerald-700 dark:text-emerald-400 font-bold hover:underline">Drop Off Here &rarr;</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: REWARDS & VOUCHER WALLET ==================== -->
+    <section id="view-rewards" class="view-panel hidden space-y-6">
+      
+      <!-- User Karma Header -->
+      <div class="bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold mb-2">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i> Good Samaritan Loyalty Program
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black">Your Karma Rewards Balance</h2>
+            <p class="text-amber-100 text-xs sm:text-sm mt-1 max-w-lg">
+              Returning lost items builds a safer campus. Earn Karma points for every reported, safeguarded, or returned belonging!
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 text-center min-w-[180px]">
+            <span class="text-xs uppercase tracking-wider text-amber-100 font-bold">Total Karma Points</span>
+            <div id="rewards-balance-display" class="text-4xl font-black text-white mt-1">380 pts</div>
+            <span class="text-[11px] text-amber-200 font-medium">Rank: Silver Guardian</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Perks Catalog -->
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-extrabold text-slate-900 dark:text-white text-base">Campus Partner Rewards</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Redeem your Karma points for coffee, meals, or bookstore credits.</p>
+          </div>
+          <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 rounded-lg">4 Available</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition bg-slate-50/50 dark:bg-slate-800/40 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold mb-3">
+                <i data-lucide="coffee" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm">Free Campus Cafe Coffee</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Valid at any Campus Java or Central Cafe station.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">100 pts</span>
+              <button onclick="redeemReward('Free Campus Cafe Coffee', 100)" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 text-white dark:text-slate-900 text-xs font-bold transition">Redeem</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition bg-slate-50/50 dark:bg-slate-800/40 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold mb-3">
+                <i data-lucide="utensils" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm">$5 Canteen Lunch Meal Voucher</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Applies toward hot meals at the Student Union Canteen.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">200 pts</span>
+              <button onclick="redeemReward('$5 Canteen Lunch Meal Voucher', 200)" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 text-white dark:text-slate-900 text-xs font-bold transition">Redeem</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition bg-slate-50/50 dark:bg-slate-800/40 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold mb-3">
+                <i data-lucide="book" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm">University Bookstore 20% Off</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Discount on stationery, apparel, or campus merchandise.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">300 pts</span>
+              <button onclick="redeemReward('University Bookstore 20% Off', 300)" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 text-white dark:text-slate-900 text-xs font-bold transition">Redeem</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition bg-slate-50/50 dark:bg-slate-800/40 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold mb-3">
+                <i data-lucide="qr-code" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm">FindBack SafeTag Sticker Pack</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">5 durable vinyl QR stickers for your laptop, keys & bottle.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">150 pts</span>
+              <button onclick="redeemReward('FindBack SafeTag Sticker Pack', 150)" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 text-white dark:text-slate-900 text-xs font-bold transition">Redeem</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- My Vouchers Digital Wallet -->
+        <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+          <h3 class="font-extrabold text-slate-900 dark:text-white text-base mb-3 flex items-center gap-2">
+            <span>🎟️ My Redeemed Vouchers Wallet</span>
+            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded-full">Scannable Barcode</span>
+          </h3>
+          <div id="vouchers-wallet-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+          <h3 class="font-extrabold text-slate-900 dark:text-white text-base mb-3 flex items-center gap-2">
+            <span>🏆 Campus Good Samaritan Leaderboard</span>
+            <span class="text-[10px] text-slate-400 font-semibold">(Updated Live)</span>
+          </h3>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60">
+              <div class="flex items-center gap-3">
+                <span class="font-extrabold text-amber-600 dark:text-amber-400 text-sm">🥇 #1</span>
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-full object-cover">
+                <div>
+                  <div class="text-xs font-bold text-slate-900 dark:text-white">Sarah Jenkins</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">14 items safely returned &bull; Engineering</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold text-amber-700 dark:text-amber-400">1,240 Karma</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <div class="flex items-center gap-3">
+                <span class="font-bold text-slate-400 text-sm">🥈 #2</span>
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-full object-cover">
+                <div>
+                  <div class="text-xs font-bold text-slate-900 dark:text-white">David Kim</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">9 items returned &bull; Science</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-300">890 Karma</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <div class="flex items-center gap-3">
+                <span class="font-bold text-amber-800 dark:text-amber-500 text-sm">🥉 #3</span>
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-full object-cover">
+                <div>
+                  <div class="text-xs font-bold text-slate-900 dark:text-white">Alex Rivera (You)</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">4 items returned &bull; Computer Science</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">380 Karma</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: CAMPUS SECURITY PORTAL (ADMIN AUDIT) ==================== -->
+    <section id="view-security-portal" class="view-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs">
+        
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold mb-2">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400"></i> Officer Marcus &bull; Badge #4092
+            </div>
+            <h2 class="text-xl font-black text-slate-900 dark:text-white">Campus Security Vault & Custody Audit Log</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Official inventory audit for high-value belongings, lockers, and verified release certificates.</p>
+          </div>
+          
+          <div class="flex items-center gap-2">
+            <button onclick="exportAuditLogCSV()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold transition flex items-center gap-1.5 border border-slate-200 dark:border-slate-700">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV Audit Log
+            </button>
+            <button onclick="openReportModal('found')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Log Confiscated / Found Item
+            </button>
+          </div>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="overflow-x-auto mt-6">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase font-bold text-slate-400">
+                <th class="py-3 px-3">Item ID & Title</th>
+                <th class="py-3 px-3">Campus Location</th>
+                <th class="py-3 px-3">Custody Status</th>
+                <th class="py-3 px-3">Locker Vault</th>
+                <th class="py-3 px-3">Audit Action</th>
+              </tr>
+            </thead>
+            <tbody id="security-table-body" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Rendered via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== END-OF-PAGE STORYTELLING (CHAPTERS 5 & 6) ==================== -->
+    <div id="storytelling-ending" class="space-y-16 mt-16">
+
+      <!-- ==================== CHAPTER 5: COMMUNITY IMPACT ==================== -->
+      <section id="story-impact" class="story-chapter p-6 sm:p-10">
+        <div class="max-w-3xl mb-8">
+          <div class="story-reveal inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wider mb-3 border border-amber-500/30">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i> Chapter 05 &bull; Community Impact
+          </div>
+          <h2 class="story-reveal text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
+            Real Numbers. Real Reunions. A Culture of Integrity.
+          </h2>
+          <p class="story-reveal text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+            FindBack rewards honesty and makes returning lost belongings rewarding. Students have earned tens of thousands in campus coffee vouchers, bookstore discounts, and Good Samaritan points.
+          </p>
+        </div>
+
+        <!-- 4 Massive Kinetic Counter Cards -->
+        <div id="impact-stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          
+          <div class="impact-stat-card p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md text-center">
+            <div class="text-3xl sm:text-5xl font-black text-emerald-500 mb-1">
+              <span id="count-match-rate">92.4%</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Recovery Match Rate</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Highest among campus platforms</div>
+          </div>
+
+          <div class="impact-stat-card p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md text-center">
+            <div class="text-3xl sm:text-5xl font-black text-cyan-500 mb-1">
+              <span id="count-handover-time">&lt; 3.8 hrs</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Avg. Handshake Time</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">From report to locker retrieval</div>
+          </div>
+
+          <div class="impact-stat-card p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md text-center">
+            <div class="text-3xl sm:text-5xl font-black text-amber-500 mb-1">
+              <span id="count-returned-items">1,450+</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Safely Returned Items</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Laptops, earbuds, wallets & IDs</div>
+          </div>
+
+          <div class="impact-stat-card p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md text-center">
+            <div class="text-3xl sm:text-5xl font-black text-purple-500 mb-1">
+              <span id="count-karma-awarded">45,200 pts</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Karma Rewards Given</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Redeemed for campus rewards</div>
+          </div>
+
+        </div>
+
+        <!-- Student Testimonials -->
+        <div id="impact-quotes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="impact-quote-card p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Alex" class="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-emerald-500/30">
+            <div>
+              <div class="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                <span>Alex Rivera</span>
+                <span class="text-emerald-600 dark:text-emerald-400">&bull; CS '27 (Owner)</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 italic leading-relaxed">
+                "I thought my AirPods were gone forever after leaving them in the library. FindBack matched them with a photo taken by another student in under an hour. Reunited the same afternoon!"
+              </p>
+            </div>
+          </div>
+
+          <div class="impact-quote-card p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Sarah" class="w-12 h-12 rounded-full object-cover shrink-0 ring-2 ring-amber-500/30">
+            <div>
+              <div class="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                <span>Sarah Jenkins</span>
+                <span class="text-amber-600 dark:text-amber-400">&bull; Biology '26 (Finder)</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 italic leading-relaxed">
+                "Finding lost gear used to mean awkward interactions or walking to security. With FindBack, I dropped it in Locker 04, earned 150 Karma points, and got my morning espresso free."
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 6: FINAL CALL TO ACTION ==================== -->
+      <section id="story-cta" class="story-chapter p-8 sm:p-14 text-center relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 border border-emerald-500/40 shadow-2xl">
+        <div id="story-cta-glow" class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div id="story-cta-card" class="relative z-10 max-w-2xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4 border border-emerald-500/30">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i> Chapter 06 &bull; Join the Recovery Grid
+          </div>
+
+          <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
+            Lost something? <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-200 to-indigo-300">We've got your back.</span>
+          </h2>
+
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
+            Report a missing item in 30 seconds, hand over found gear safely, or safeguard your gear with preventative QR SafeTags.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button onclick="openReportModal('lost')" class="px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition shadow-lg shadow-red-600/30 flex items-center gap-2 cursor-pointer">
+              <i data-lucide="search" class="w-4 h-4"></i> Report Lost Item
+            </button>
+            <button onclick="openReportModal('found')" class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/25 flex items-center gap-2 cursor-pointer">
+              <i data-lucide="package-check" class="w-4 h-4"></i> I Found Something
+            </button>
+            <button onclick="switchTab('safetags')" class="px-5 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition shadow-lg shadow-purple-600/20 flex items-center gap-2 cursor-pointer">
+              <i data-lucide="qr-code" class="w-4 h-4"></i> Generate SafeTag QR
+            </button>
+            <button onclick="scrollToFeed()" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition border border-white/10 flex items-center gap-2 cursor-pointer">
+              <i data-lucide="arrow-down" class="w-4 h-4 text-emerald-400"></i> Browse Active Feed
+            </button>
+          </div>
+
+          <div class="mt-8 text-xs text-slate-400 flex items-center justify-center gap-4">
+            <span class="flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i> Blind Verification</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="shield" class="w-3.5 h-3.5 text-teal-400"></i> Zero PII Exposure</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i> Good Samaritan Rewards</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- ==================== MODAL: ITEM FORENSIC DETAIL VIEW ==================== -->
+  <div id="item-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 relative animate-scale-up max-h-[90vh] overflow-y-auto">
+      <button onclick="closeItemDetailModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div id="detail-modal-content">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REPORT ITEM (LOST / FOUND) ==================== -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 relative animate-scale-up max-h-[88vh] overflow-y-auto">
+      <button onclick="closeReportModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-2 mb-1">
+        <span id="report-type-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 uppercase tracking-wide">Lost Report</span>
+        <span class="text-xs text-slate-400 font-medium">&bull; Step 1 of 2</span>
+      </div>
+      <h2 id="report-modal-title" class="text-xl font-black text-slate-900 dark:text-white">Report an Item</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Our AI will scan your photos and keywords to identify instant matches across the campus database.</p>
+
+      <form id="report-form" onsubmit="handleItemSubmit(event)" class="space-y-4">
+        
+        <!-- Toggle Lost vs Found -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl">
+          <button type="button" onclick="setModalType('lost')" id="btn-modal-lost" class="py-2 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-700 shadow-xs text-red-600 dark:text-red-400">Lost Something</button>
+          <button type="button" onclick="setModalType('found')" id="btn-modal-found" class="py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900">Found an Item</button>
+        </div>
+
+        <!-- Title -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Item Title / Name *</label>
+          <input type="text" id="form-title" required placeholder="e.g., Apple AirPods Pro in black silicone case" oninput="liveAiMatchingCheck()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-slate-900 dark:text-white">
+        </div>
+
+        <!-- Category & Location -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category *</label>
+            <select id="form-category" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <option value="Electronics">🎧 Electronics (Phone, Earbuds, Laptop)</option>
+              <option value="IDs & Cards">🪪 IDs & Cards (Student ID, Wallet, Bank)</option>
+              <option value="Keys">🔑 Keys (Car, Room, Dorm)</option>
+              <option value="Bags & Bottles">🎒 Bags, Backpacks & Bottles</option>
+              <option value="Books & Stationery">📚 Books & Notes</option>
+              <option value="Personal Accessories">👓 Accessories & Glasses</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Location on Campus *</label>
+            <select id="form-location" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <option value="Central Library">Central Library</option>
+              <option value="Engineering Hall">Engineering Hall</option>
+              <option value="Student Union Canteen">Student Union Canteen</option>
+              <option value="Campus Sports Gym">Campus Sports Gym</option>
+              <option value="Science Lecture Theatre">Science Lecture Theatre</option>
+              <option value="Campus Bus Stop">Campus Bus Stop</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Date & Approximate Time -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Date</label>
+            <input type="date" id="form-date" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Visual Brand & Color</label>
+            <input type="text" id="form-color" placeholder="e.g., Matte Black, Navy Blue, Apple" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
+          </div>
+        </div>
+
+        <!-- Detailed Description -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Description & Identifying Marks *</label>
+          <textarea id="form-desc" rows="2" required placeholder="Mention specific details, scratches, stickers, or distinguishing marks..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"></textarea>
+        </div>
+
+        <!-- Secret Blind Verification Question (Crucial Anti-Fraud Feature) -->
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60">
+          <div class="flex items-center gap-1.5 mb-1">
+            <i data-lucide="shield-question" class="w-4 h-4 text-indigo-700 dark:text-indigo-400"></i>
+            <label class="text-xs font-bold text-indigo-900 dark:text-indigo-300">Secret Verification Question (Anti-Fraud)</label>
+          </div>
+          <p class="text-[11px] text-indigo-700/90 dark:text-indigo-400 mb-2">
+            Ask something only the true owner would know before handoff is approved (e.g. <em>"What wallpaper is on the screen?"</em> or <em>"What keychain is attached?"</em>).
+          </p>
+          <input type="text" id="form-verification-q" placeholder="Verification Question: e.g., What sticker is on the laptop lid?" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-xs text-slate-800 dark:text-slate-200 mb-2">
+          <input type="text" id="form-verification-a" placeholder="Expected Answer (encrypted & hidden): e.g., GitHub Octocat sticker" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-xs text-slate-800 dark:text-slate-200">
+        </div>
+
+        <!-- AI Privacy Shield Toggle: Auto-Redact Sensitive PII -->
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center gap-2">
+            <i data-lucide="eye-off" class="w-4 h-4 text-teal-600"></i>
+            <div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white">AI Privacy Shield: Auto-Redact PII</div>
+              <div class="text-[10px] text-slate-500">Automatically blurs student IDs, driver licenses, or card numbers</div>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="form-pii-redact" checked class="sr-only peer">
+            <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+          </label>
+        </div>
+
+        <!-- Image Upload / Preset Pick -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Attach Photo or Pick Sample</label>
+          <div class="flex items-center gap-2">
+            <input type="file" id="form-image-file" accept="image/*" onchange="handleImageUpload(event)" class="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 dark:file:bg-emerald-950 file:text-emerald-700 dark:file:text-emerald-300 hover:file:bg-emerald-100 cursor-pointer">
+            <span class="text-xs text-slate-400">or</span>
+            <button type="button" onclick="pickPresetPhoto()" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Use Sample Photo</button>
+          </div>
+          <div id="image-preview-container" class="hidden mt-2 relative w-24 h-24 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
+            <img id="image-preview" src="" class="w-full h-full object-cover">
+            <button type="button" onclick="removeImagePreview()" class="absolute top-1 right-1 bg-slate-900/80 text-white rounded-full p-0.5"><i data-lucide="x" class="w-3 h-3"></i></button>
+          </div>
+        </div>
+
+        <!-- AI Realtime Pre-match Notification Container -->
+        <div id="live-ai-match-hint" class="hidden p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-xs flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+            <span class="text-emerald-900 dark:text-emerald-200 font-medium">AI detected a matching item already in the campus database!</span>
+          </div>
+          <span class="font-bold text-emerald-700 dark:text-emerald-300 text-[11px]">96% match</span>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeReportModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" id="form-submit-btn" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 dark:bg-white dark:text-slate-900 hover:bg-slate-800 transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="check" class="w-4 h-4"></i> Post & Run AI Multimodal Match
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SECURE CHAT ==================== -->
+  <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full h-[620px] shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden animate-scale-up">
+      
+      <!-- Chat Header -->
+      <div class="p-4 bg-slate-900 dark:bg-slate-950 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <img id="chat-recipient-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" class="w-9 h-9 rounded-full object-cover">
+            <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full border border-slate-900 absolute bottom-0 right-0"></span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="chat-recipient-name" class="font-bold text-sm">Sarah Jenkins</span>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded font-bold">Finder</span>
+            </div>
+            <p id="chat-item-context" class="text-[11px] text-slate-400">Regarding: AirPods Pro in Black Case</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="triggerDigitalHandshakeFromChat()" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1">
+            <i data-lucide="handshake" class="w-3.5 h-3.5"></i> Handover Handshake
+          </button>
+          <button onclick="closeChatModal()" class="text-slate-400 hover:text-white p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Masked Privacy Notice -->
+      <div class="bg-indigo-50 dark:bg-indigo-950/50 border-b border-indigo-100 dark:border-indigo-900 px-4 py-2 text-[11px] text-indigo-900 dark:text-indigo-300 flex items-center justify-between">
+        <span class="flex items-center gap-1"><i data-lucide="shield" class="w-3.5 h-3.5 text-indigo-600"></i> Privacy Relay: Phone # & Email are masked</span>
+        <button onclick="suggestSafeHubMessage()" class="text-indigo-700 dark:text-indigo-400 font-bold underline hover:text-indigo-900">Suggest Safe Hub</button>
+      </div>
+
+      <!-- Messages Stream -->
+      <div id="chat-messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50 dark:bg-slate-950">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Chat Input Area -->
+      <form onsubmit="sendChatMessage(event)" class="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+        <input type="text" id="chat-input" placeholder="Type a secure message..." class="flex-1 px-3.5 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 text-slate-900 dark:text-white">
+        <button type="submit" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BLIND VERIFICATION QUIZ ==================== -->
+  <div id="verify-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-scale-up">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="key-round" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-center font-black text-slate-900 dark:text-white text-base">Claimant Verification Challenge</h3>
+      <p class="text-center text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">
+        To eliminate fraudulent claims, answer this private question set by the person who registered this item.
+      </p>
+
+      <div class="p-3.5 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 mb-4">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Verification Challenge:</span>
+        <p id="verify-modal-question" class="text-xs font-bold text-slate-800 dark:text-white mt-1">What sticker or marking is on the back?</p>
+      </div>
+
+      <form onsubmit="handleVerificationSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Your Answer</label>
+          <input type="text" id="verify-user-answer" required placeholder="e.g., A small anime sticker with yellow star" class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-900 dark:text-white">
+        </div>
+        <div id="verify-error-msg" class="hidden text-xs text-red-600 font-medium">Incorrect answer. Please provide the exact distinguishing mark.</div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeVerifyModal()" class="px-3.5 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs">Verify & Unlock Chat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DIGITAL HANDSHAKE & HANDOVER CONFIRMATION ==================== -->
+  <div id="handshake-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 text-center animate-scale-up relative">
+      <button onclick="closeHandshakeModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="handshake" class="w-7 h-7"></i>
+      </div>
+      <h3 class="font-black text-slate-900 dark:text-white text-lg">Two-Way Handover Handshake</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">
+        To complete item return, enter the 6-digit confirmation PIN or scan each other's dynamic QR code.
+      </p>
+
+      <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mb-5">
+        <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Your Handover Authorization PIN</span>
+        <div id="handshake-pin-display" class="text-3xl font-mono font-black text-emerald-600 dark:text-emerald-400 tracking-widest mt-1">
+          749-218
+        </div>
+        <p class="text-[10px] text-slate-500 mt-1">Show this PIN to the finder/owner during handoff.</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-left text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Enter Partner's Confirmation Code</label>
+          <input type="text" id="partner-pin-input" placeholder="e.g. 749-218 or 123456" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono font-bold text-sm tracking-wider text-slate-900 dark:text-white">
+        </div>
+        <button onclick="confirmDigitalHandshake()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-emerald-600/20">
+          Confirm Return & Claim +150 Karma
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SAFETAG QR SCANNER SIMULATOR ==================== -->
+  <div id="scan-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-center animate-scale-up relative">
+      <button onclick="closeScanModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-300 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="camera" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-black text-slate-900 dark:text-white text-base">SafeTag Camera Scanner</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+        Point phone camera at any FindBack SafeTag sticker on an item.
+      </p>
+
+      <!-- Simulated Camera Viewfinder -->
+      <div class="relative w-full h-56 bg-slate-950 rounded-2xl overflow-hidden flex items-center justify-center border-2 border-purple-500/50 mb-4">
+        <div class="w-36 h-36 border-2 border-dashed border-emerald-400 rounded-xl relative flex items-center justify-center">
+          <div class="absolute inset-0 bg-emerald-500/10"></div>
+          <span class="text-[10px] text-emerald-400 font-mono tracking-wider animate-pulse">ALIGN QR HERE</span>
+        </div>
+        <div class="absolute top-2 right-2 px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold text-[9px]">LIVE CAMERA</div>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-[11px] text-slate-500">Test with a simulated tag:</p>
+        <button onclick="simulateScanFound('TAG-8841-MACBOOK')" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition">
+          Simulate Scanning "Alex's MacBook Air" SafeTag
+        </button>
+        <button onclick="simulateScanFound('TAG-4091-KEYS')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition">
+          Simulate Scanning "Dorm Keys & Pikachu" SafeTag
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MVP PRESENTATION SLIDES ==================== -->
+  <div id="pitch-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-3xl max-w-4xl w-full p-6 sm:p-10 shadow-2xl border border-slate-800 relative flex flex-col max-h-[90vh] overflow-y-auto">
+      <button onclick="closePitchModal()" class="absolute top-6 right-6 text-slate-400 hover:text-white p-1">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <!-- Slide Navigation Header -->
+      <div class="flex items-center justify-between pb-6 border-b border-slate-800">
+        <div>
+          <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">FindBack MVP Pitch Deck</span>
+          <h2 id="slide-title" class="text-xl sm:text-2xl font-black mt-1">Slide 1: Title & Vision</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="prevSlide()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+          <span id="slide-counter" class="text-xs font-bold px-2 py-1 bg-slate-800 rounded-lg text-emerald-400">1 / 6</span>
+          <button onclick="nextSlide()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+
+      <!-- Slide Body -->
+      <div id="slide-content" class="py-8 flex-1">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Slide Footer -->
+      <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span>Press <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300">&larr;</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300">&rarr;</kbd> to navigate slides</span>
+        <button onclick="closePitchModal()" class="text-emerald-400 hover:underline font-bold">Return to Web App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas for Handover Celebration -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-12 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+        </div>
+        <span class="font-bold text-slate-800 dark:text-white">FindBack Production Suite</span>
+        <span>&bull; Making campus and public spaces organized and helpful.</span>
+      </div>
+      <div class="flex items-center gap-4 font-medium">
+        <a href="javascript:void(0)" onclick="openPitchModal()" class="hover:text-emerald-600 transition">MVP Deck</a>
+        <a href="javascript:void(0)" onclick="switchTab('campus-map')" class="hover:text-emerald-600 transition">Campus Map</a>
+        <a href="javascript:void(0)" onclick="switchTab('ai-radar')" class="hover:text-emerald-600 transition">AI Matching</a>
+        <a href="javascript:void(0)" onclick="switchTab('safetags')" class="hover:text-emerald-600 transition">SafeTags QR</a>
+        <a href="javascript:void(0)" onclick="switchTab('security-portal')" class="hover:text-emerald-600 transition">Security Vault</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="neural-atmosphere.js"></script>
+  <script src="cinematic-3d-reveal.js"></script>
+  <script src="cinematic-scroll.js"></script>
+  <script src="app.js"></script>
+  <script src="3D/item-cards-3d.js"></script>
+</body>
+</html>

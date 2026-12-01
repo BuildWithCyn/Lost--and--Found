@@ -1,0 +1,103 @@
+/* ==========================================================================
+   FindBack — Cinematic 3D Scroll Transformation for Item Cards
+   3D/item-cards-3d.css
+   Features:
+   - Deep space emergence from inside the screen (Z: -1800px)
+   - Full 360° 3D spatial rotation on scroll
+   - Line-by-line wireframe laser drawing
+   - Smooth settling into responsive grid
+   - Interactive 3D cursor tilt on hover
+   ========================================================================== */
+
+#items-grid {
+  position: relative;
+  perspective: 2000px;
+  perspective-origin: 50% 30%;
+  transform-style: preserve-3d;
+}
+
+#items-grid > .item-card {
+  position: relative;
+  z-index: 1;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  border-radius: 24px;
+  background-color: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  box-shadow: 
+    0 10px 30px -10px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  overflow: hidden;
+}
+
+.light #items-grid > .item-card {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(226, 232, 240, 0.9);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.12);
+}
+
+/* Hover 3D Depth & Specular Glow */
+#items-grid > .item-card:hover {
+  border-color: rgba(16, 185, 129, 0.5);
+  box-shadow: 
+    0 24px 60px -18px rgba(16, 185, 129, 0.35),
+    0 0 30px rgba(139, 92, 246, 0.2);
+}
+
+/* ── Wireframe Laser Construction Frame ─────────────────────────────── */
+.card-wireframe-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 24px;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.card-wireframe-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.card-wireframe-rect {
+  fill: none;
+  stroke: #10b981;
+  stroke-width: 2.5;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  filter: drop-shadow(0 0 6px #10b981);
+  transition: stroke 0.3s ease;
+}
+
+.card-laser-scanner {
+  position: absolute;
+  top: -10%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #34d399 40%, #a855f7 60%, transparent 100%);
+  box-shadow: 0 0 14px #34d399, 0 0 24px #a855f7;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Accessibility & Reduced Motion ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  #items-grid {
+    perspective: none !important;
+  }
+  #items-grid > .item-card {
+    will-change: auto;
+    transform: none !important;
+    opacity: 1 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+  }
+  .card-wireframe-frame {
+    display: none !important;
+  }
+}
