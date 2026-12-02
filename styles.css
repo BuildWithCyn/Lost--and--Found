@@ -610,3 +610,16 @@ footer {
     stroke-dashoffset: 0 !important;
   }
 }
+
+.footer-credit {
+  text-align: center;
+  font-size: 12px;
+  margin-top: 14px;
+  color: #999;
+  letter-spacing: 0.4px;
+}
+
+.footer-credit span {
+  color: #20d6a0;
+  font-weight: 800;
+}
