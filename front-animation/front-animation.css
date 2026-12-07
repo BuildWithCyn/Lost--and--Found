@@ -1,0 +1,446 @@
+/* ==========================================================================
+   FindBack — Front Animation (Classy 3D Opening Showcase)
+   front-animation/front-animation.css
+   ========================================================================== */
+
+/* Lock page scroll cleanly while the front animation is playing */
+html.fa-scroll-locked,
+body.fa-scroll-locked {
+  overflow: hidden !important;
+}
+
+/* Fullscreen 3D Perspective Stage */
+#fb-front-animation {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1800px;
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: auto;
+}
+
+#fb-front-animation.is-finished {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Architectural Split 3D Curtain Panels */
+.fa-curtain-panel {
+  position: absolute;
+  top: -2%;
+  bottom: -2%;
+  width: 51%;
+  background: radial-gradient(circle at 50% 45%, #0c162b 0%, #060a16 62%, #020309 100%);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  z-index: 1;
+}
+
+.fa-curtain-left {
+  left: -1%;
+  transform-origin: left center;
+  border-right: 1px solid rgba(52, 211, 153, 0.16);
+  box-shadow: inset -24px 0 60px rgba(0, 0, 0, 0.7);
+}
+
+.fa-curtain-right {
+  right: -1%;
+  transform-origin: right center;
+  border-left: 1px solid rgba(34, 211, 238, 0.16);
+  box-shadow: inset 24px 0 60px rgba(0, 0, 0, 0.7);
+}
+
+/* Volumetric Ambient Light Auras */
+.fa-aura {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(90px);
+  z-index: 2;
+  will-change: transform, opacity;
+}
+
+.fa-aura-emerald {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(5, 150, 105, 0.05) 60%, transparent 75%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-60%, -55%);
+}
+
+.fa-aura-cyan {
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.18) 0%, rgba(99, 102, 241, 0.08) 58%, transparent 75%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-35%, -40%);
+}
+
+/* 3D Starfield Canvas */
+#fa-starfield-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Perspective Floor Grid */
+.fa-floor-grid {
+  position: absolute;
+  bottom: -25%;
+  left: -25%;
+  right: -25%;
+  height: 70%;
+  background-image:
+    linear-gradient(to right, rgba(52, 211, 153, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+  background-size: 54px 54px;
+  transform: rotateX(72deg);
+  transform-origin: center top;
+  mask-image: radial-gradient(ellipse 65% 65% at 50% 25%, rgba(0, 0, 0, 0.9) 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 65% 65% at 50% 25%, rgba(0, 0, 0, 0.9) 0%, transparent 78%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Luminous Center Split Seam */
+.fa-center-seam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5px;
+  height: 0;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(180deg, transparent, rgba(52, 211, 153, 0.85), rgba(34, 211, 238, 0.95), rgba(52, 211, 153, 0.85), transparent);
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.7);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Centerpiece 3D Stage */
+.fa-stage {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+/* 3D Gyroscope & Crest Rig */
+.fa-emblem-rig {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  margin-bottom: 1.75rem;
+}
+
+/* Concentric 3D Gyroscopic Orbital Rings */
+.fa-orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.fa-orbit-1 {
+  width: 196px;
+  height: 196px;
+  border: 1.5px solid rgba(52, 211, 153, 0.5);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.25), inset 0 0 14px rgba(16, 185, 129, 0.14);
+}
+
+.fa-orbit-2 {
+  width: 164px;
+  height: 164px;
+  border: 1.5px dashed rgba(34, 211, 238, 0.55);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.2);
+}
+
+.fa-orbit-3 {
+  width: 136px;
+  height: 136px;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.18);
+}
+
+.fa-orbit-node {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 12px #34d399, 0 0 22px rgba(52, 211, 153, 0.8);
+}
+
+.fa-orbit-2 .fa-orbit-node {
+  background: #22d3ee;
+  box-shadow: 0 0 12px #22d3ee;
+}
+
+/* 3D Beveled Glass Crest Prism */
+.fa-crest-prism {
+  position: relative;
+  width: 102px;
+  height: 102px;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.fa-crest-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fa-crest-back {
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.9), rgba(15, 23, 42, 0.95));
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  transform: translateZ(-12px);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.75);
+}
+
+.fa-crest-mid {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.2));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transform: translateZ(-5px);
+}
+
+.fa-crest-front {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(6, 46, 42, 0.88));
+  border: 1.5px solid rgba(110, 231, 183, 0.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -8px 20px rgba(6, 78, 59, 0.5),
+    0 0 36px rgba(16, 185, 129, 0.38);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transform: translateZ(10px);
+  overflow: hidden;
+}
+
+/* Specular Light Sweep across 3D Crest */
+.fa-crest-sheen {
+  position: absolute;
+  top: -50%;
+  left: -120%;
+  width: 75%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 35%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0.08) 65%,
+    transparent 100%
+  );
+  transform: rotate(25deg);
+  pointer-events: none;
+}
+
+.fa-crest-icon {
+  width: 48px;
+  height: 48px;
+  color: #6ee7b7;
+  filter: drop-shadow(0 0 12px rgba(52, 211, 153, 0.65));
+  transform: translateZ(14px);
+}
+
+/* Volumetric Shadow below Crest */
+.fa-emblem-shadow {
+  position: absolute;
+  bottom: -8px;
+  width: 120px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.32) 0%, rgba(0, 0, 0, 0.6) 60%, transparent 100%);
+  filter: blur(10px);
+  transform: rotateX(75deg);
+}
+
+/* Editorial 3D Typography Reveal */
+.fa-brand-block {
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.fa-brand-word {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4.25rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  overflow: hidden;
+  padding: 0.1em 0.15em;
+}
+
+.fa-letter {
+  display: inline-block;
+  transform-origin: 50% 80%;
+  will-change: transform, opacity;
+  color: #f8fafc;
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.fa-letter.accent {
+  background: linear-gradient(135deg, #34d399 0%, #22d3ee 55%, #a7f3d0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.35));
+}
+
+.fa-brand-divider {
+  width: 180px;
+  height: 1.5px;
+  margin: 0.75rem auto;
+  background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.85), rgba(34, 211, 238, 0.85), transparent);
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.fa-brand-tagline {
+  font-size: clamp(0.65rem, 1.4vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  will-change: transform, opacity, letter-spacing;
+}
+
+.fa-brand-tagline span {
+  color: #5eead4;
+}
+
+/* Minimalist Progress Hairline */
+.fa-progress-wrap {
+  position: absolute;
+  bottom: 2.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(260px, 70vw);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fa-progress-meta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.fa-progress-pct {
+  color: #34d399;
+}
+
+.fa-progress-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fa-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #22d3ee, #a7f3d0);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.85);
+}
+
+/* Understated Skip Button */
+#fa-skip-btn {
+  position: absolute;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 15;
+  padding: 0.5rem 0.95rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#fa-skip-btn:hover {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #ffffff;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 640px) {
+  .fa-emblem-rig {
+    width: 170px;
+    height: 170px;
+    margin-bottom: 1.25rem;
+  }
+  .fa-orbit-1 { width: 160px; height: 160px; }
+  .fa-orbit-2 { width: 132px; height: 132px; }
+  .fa-orbit-3 { width: 108px; height: 108px; }
+  .fa-crest-prism { width: 84px; height: 84px; }
+  .fa-crest-icon { width: 40px; height: 40px; }
+  #fa-skip-btn {
+    bottom: 1.25rem;
+    right: 1.25rem;
+    font-size: 10px;
+  }
+  .fa-progress-wrap {
+    bottom: 4.25rem;
+  }
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  #fb-front-animation {
+    transition: opacity 0.25s ease;
+  }
+  .fa-crest-prism,
+  .fa-orbit-ring,
+  .fa-curtain-panel {
+    transform: none !important;
+  }
+}

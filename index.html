@@ -37,6 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="front-animation/front-animation.css">
   <link rel="stylesheet" href="3D/item-cards-3d.css">
   <link rel="stylesheet" href="cinematic-3d-reveal.css">
   <!-- Three.js (Local with CDN fallback) -->
@@ -1908,6 +1909,7 @@
         <span>&bull; Making campus and public spaces organized and helpful.</span>
       </div>
       <div class="flex items-center gap-4 font-medium">
+        <a href="javascript:void(0)" onclick="if(window.replayFrontAnimation) replayFrontAnimation()" class="hover:text-emerald-600 transition">Front Animation</a>
         <a href="javascript:void(0)" onclick="openPitchModal()" class="hover:text-emerald-600 transition">MVP Deck</a>
         <a href="javascript:void(0)" onclick="switchTab('campus-map')" class="hover:text-emerald-600 transition">Campus Map</a>
         <a href="javascript:void(0)" onclick="switchTab('ai-radar')" class="hover:text-emerald-600 transition">AI Matching</a>
@@ -1922,6 +1924,7 @@
 </div>
 
   <script src="neural-atmosphere.js"></script>
+  <script src="front-animation/front-animation.js"></script>
   <script src="cinematic-3d-reveal.js"></script>
   <script src="cinematic-scroll.js"></script>
   <script src="app.js"></script>
